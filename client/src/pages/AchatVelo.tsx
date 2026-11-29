@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, ErreurApi, type Station } from '../api';
-import { Alerte, Champ, EnTete, PiedDePage, useDonnees } from '../composants/commun';
+import { Alerte, Champ, EnTete, useDonnees } from '../composants/commun';
 import { useRafraichirResume } from '../composants/Coquille';
 
 interface Reponse {
@@ -48,7 +48,7 @@ export function AchatVelo() {
   const set = (k: keyof typeof vide) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
   return (
     <>
-      <EnTete titre="Acheter un vélo" sousTitre="Enregistrer un vélo acheté auprès d’un fournisseur." />
+      <EnTete titre="Acheter un vélo" sousTitre="Enregistrer un vélo acheté auprès d’un fournisseur" />
       <Alerte>{erreur}</Alerte>
       <div className="g21">
         <form className="card" onSubmit={enregistrer} noValidate>
@@ -93,7 +93,6 @@ export function AchatVelo() {
           </table>
         </section>
       </div>
-      <PiedDePage />
     </>
   );
 }

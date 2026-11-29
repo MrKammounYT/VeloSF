@@ -10,7 +10,7 @@ const db = ouvrirBase();
 if (!baseExiste(db)) {
   creerSchema(db);
   remplirDemo(db);
-  console.log(`Base créée avec le jeu de démonstration : ${CHEMIN_BASE}`);
+  console.log(`Base créée et initialisée : ${CHEMIN_BASE}`);
 }
 
 const app = creerApp(db);

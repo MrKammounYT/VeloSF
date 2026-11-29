@@ -1,8 +1,9 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { api, ErreurApi } from '../api';
+import { Icone } from '../icones';
 import {
-  Alerte, BoutonExport, Champ, Dialogue, EnTete, Filtre, Pagination, PiedDePage, PlusActions, Recherche,
-  couleurCarre, exporterCSV, jjmmaaaa, norm, useDonnees, usePagination,
+  Alerte, BoutonExport, Champ, Dialogue, EnTete, Filtre, Pagination, PlusActions, Recherche,
+  exporterCSV, jjmmaaaa, norm, useDonnees, usePagination,
 } from '../composants/commun';
 
 interface Fournisseur { id: number; nom: string; adresse: string | null; telephone: string | null; email: string | null; velos_achetes: number }
@@ -14,8 +15,10 @@ export function Fournisseurs() {
   const [q, setQ] = useState('');
   const [filtre, setFiltre] = useState<'tous' | 'actifs' | 'sans'>('tous');
   const [form, setForm] = useState(VIDE);
-  const [edition, setEdition] = useState<number | null>(null);
-  const [msg, setMsg] = useState<{ type: 'ok' | 'bad'; texte: string; champ?: string } | null>(null);
+  // null : dialogue fermé · 'nouveau' : ajout · id : modification
+  const [edition, setEdition] = useState<number | 'nouveau' | null>(null);
+  const [erreurForm, setErreurForm] = useState<{ texte: string; champ?: string } | null>(null);
+  const [msg, setMsg] = useState<{ type: 'ok' | 'bad'; texte: string } | null>(null);
   const [voir, setVoir] = useState<{ f: Fournisseur; velos: { numero_serie: string; type: string; couleur: string; date_achat: string }[] } | null>(null);
 
   const lignes = useMemo(() => {
@@ -27,26 +30,28 @@ export function Fournisseurs() {
   }, [donnees, q, filtre]);
   const pag = usePagination(lignes, 8);
 
-  const enregistrer = async (e: FormEvent) => {
-    e.preventDefault();
-    setMsg(null);
-    try {
-      if (edition) await api.put(`/fournisseurs/${edition}`, form);
-      else await api.post('/fournisseurs', form);
-      setMsg({ type: 'ok', texte: edition ? 'Fournisseur modifié.' : `Fournisseur « ${form.nom} » enregistré.` });
-      setForm(VIDE);
-      setEdition(null);
-      recharger();
-    } catch (err) {
-      setMsg({ type: 'bad', texte: (err as Error).message, champ: (err as ErreurApi).champ });
-    }
-  };
-
+  const ouvrirAjout = () => { setEdition('nouveau'); setForm(VIDE); setErreurForm(null); };
   const modifier = (f: Fournisseur) => {
     setEdition(f.id);
     setForm({ nom: f.nom, adresse: f.adresse ?? '', telephone: f.telephone ?? '', email: f.email ?? '' });
-    setMsg(null);
+    setErreurForm(null);
   };
+  const fermer = () => { setEdition(null); setErreurForm(null); };
+
+  const enregistrer = async (e?: FormEvent) => {
+    e?.preventDefault();
+    setErreurForm(null);
+    try {
+      if (typeof edition === 'number') await api.put(`/fournisseurs/${edition}`, form);
+      else await api.post('/fournisseurs', form);
+      setMsg({ type: 'ok', texte: typeof edition === 'number' ? `Fournisseur « ${form.nom} » modifié.` : `Fournisseur « ${form.nom} » enregistré.` });
+      fermer();
+      recharger();
+    } catch (err) {
+      setErreurForm({ texte: (err as Error).message, champ: (err as ErreurApi).champ });
+    }
+  };
+
   const supprimer = async (f: Fournisseur) => {
     if (!confirm(`Supprimer le fournisseur « ${f.nom} » ?`)) return;
     try {
@@ -63,59 +68,65 @@ export function Fournisseurs() {
   };
 
   const champ = (k: keyof typeof VIDE, libelle: string, type = 'text') => (
-    <Champ libelle={libelle} erreur={msg?.type === 'bad' && msg.champ === k ? msg.texte : null}>
-      <span className="in"><input type={type} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} /></span>
+    <Champ libelle={libelle} erreur={erreurForm?.champ === k ? erreurForm.texte : null}>
+      <span className="in"><input type={type} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} autoFocus={k === 'nom'} /></span>
     </Champ>
   );
 
   return (
     <>
-      <EnTete titre="Gérer les fournisseurs" sousTitre="Coordonnées des fournisseurs de vélos." />
+      <EnTete titre="Gérer les fournisseurs" sousTitre="Coordonnées des fournisseurs de vélos"
+        actions={<button type="button" className="btn p" onClick={ouvrirAjout}><Icone nom="ajouter" taille={15} />Ajouter un fournisseur</button>} />
       <Alerte>{erreur}</Alerte>
-      <div className="g21">
-        <section className="card">
-          <div className="tbar">
-            <Recherche valeur={q} onChange={setQ} placeholder="Rechercher un fournisseur…" />
-            <Filtre libelle="Filtre" valeur={filtre} onChange={setFiltre}
-              options={[['tous', 'Tous les fournisseurs'], ['actifs', 'Avec vélos achetés'], ['sans', 'Sans achat']]} />
-            <BoutonExport onClick={() => exporterCSV('fournisseurs.csv', ['Nom', 'Adresse', 'Téléphone', 'E-mail', 'Vélos achetés'],
-              lignes.map((f) => [f.nom, f.adresse, f.telephone, f.email, f.velos_achetes]))} />
-          </div>
-          <table>
-            <thead><tr><th>Nom</th><th>Téléphone</th><th>E-mail</th><th>Vélos achetés</th><th>Action</th></tr></thead>
-            <tbody>
-              {pag.visibles.map((f) => (
-                <tr key={f.id} className={edition === f.id ? 'sel' : ''}>
-                  <td><span className="sq" style={{ background: couleurCarre(f.id + 2) }} /><span className="nm">{f.nom}</span></td>
-                  <td>{f.telephone || '—'}</td><td>{f.email || '—'}</td><td>{f.velos_achetes}</td>
-                  <td>
-                    <span className="acts">
-                      <button type="button" className="al" onClick={() => ouvrir(f)}>Voir</button>
-                      <button type="button" className="al" onClick={() => modifier(f)}>Modifier</button>
-                      <PlusActions actions={[{ libelle: 'Supprimer', danger: true, onClick: () => supprimer(f) }]} />
-                    </span>
-                  </td>
-                </tr>
-              ))}
-              {donnees && lignes.length === 0 && <tr><td colSpan={5} className="vide">Aucun fournisseur.</td></tr>}
-            </tbody>
-          </table>
-          <Pagination {...pag} />
-        </section>
-        <form className="card" onSubmit={enregistrer} noValidate>
-          <h3>{edition ? 'Modifier le fournisseur' : 'Ajouter un fournisseur'}</h3>
-          {champ('nom', 'Nom')}
-          {champ('adresse', 'Adresse')}
-          {champ('telephone', 'Téléphone')}
-          {champ('email', 'E-mail', 'email')}
-          {msg && (msg.type === 'ok' || !msg.champ) && <Alerte type={msg.type} onFermer={() => setMsg(null)}>{msg.texte}</Alerte>}
-          <div className="btns">
-            <button type="submit" className="btn p">Enregistrer</button>
-            {edition && <button type="button" className="btn" onClick={() => { setEdition(null); setForm(VIDE); setMsg(null); }}>Annuler</button>}
-          </div>
-        </form>
-      </div>
-      <PiedDePage />
+      {msg && <Alerte type={msg.type} onFermer={() => setMsg(null)}>{msg.texte}</Alerte>}
+      <section className="card">
+        <div className="tbar">
+          <Recherche valeur={q} onChange={setQ} placeholder="Rechercher un fournisseur…" />
+          <Filtre libelle="Filtre" valeur={filtre} onChange={setFiltre}
+            options={[['tous', 'Tous les fournisseurs'], ['actifs', 'Avec vélos achetés'], ['sans', 'Sans achat']]} />
+          <BoutonExport onClick={() => exporterCSV('fournisseurs.csv', ['Nom', 'Adresse', 'Téléphone', 'E-mail', 'Vélos achetés'],
+            lignes.map((f) => [f.nom, f.adresse, f.telephone, f.email, f.velos_achetes]))} />
+        </div>
+        <table>
+          <thead><tr><th>Nom</th><th>Adresse</th><th>Téléphone</th><th>E-mail</th><th>Vélos achetés</th><th>Action</th></tr></thead>
+          <tbody>
+            {pag.visibles.map((f) => (
+              <tr key={f.id} className={edition === f.id ? 'sel' : ''}>
+                <td><span className="nm">{f.nom}</span></td>
+                <td>{f.adresse || '—'}</td><td>{f.telephone || '—'}</td><td>{f.email || '—'}</td><td>{f.velos_achetes}</td>
+                <td>
+                  <span className="acts">
+                    <button type="button" className="al" onClick={() => ouvrir(f)}>Voir</button>
+                    <button type="button" className="al" onClick={() => modifier(f)}>Modifier</button>
+                    <PlusActions actions={[{ libelle: 'Supprimer', danger: true, onClick: () => supprimer(f) }]} />
+                  </span>
+                </td>
+              </tr>
+            ))}
+            {donnees && lignes.length === 0 && <tr><td colSpan={6} className="vide">Aucun fournisseur.</td></tr>}
+          </tbody>
+        </table>
+        <Pagination {...pag} />
+      </section>
+
+      {edition != null && (
+        <Dialogue titre={typeof edition === 'number' ? 'Modifier le fournisseur' : 'Ajouter un fournisseur'} onFermer={fermer} actions={<>
+          <button type="button" className="btn p" onClick={() => enregistrer()}>Enregistrer</button>
+          <button type="button" className="btn" onClick={fermer}>Annuler</button>
+        </>}>
+          <form className="col" style={{ gap: 12 }} onSubmit={enregistrer} noValidate>
+            {champ('nom', 'Nom')}
+            {champ('adresse', 'Adresse')}
+            <div className="g2">
+              {champ('telephone', 'Téléphone')}
+              {champ('email', 'E-mail', 'email')}
+            </div>
+            {erreurForm && !erreurForm.champ && <Alerte>{erreurForm.texte}</Alerte>}
+            <button type="submit" hidden />
+          </form>
+        </Dialogue>
+      )}
+
       {voir && (
         <Dialogue titre={voir.f.nom} onFermer={() => setVoir(null)} actions={<button type="button" className="btn" onClick={() => setVoir(null)}>Fermer</button>}>
           <div className="col" style={{ gap: 4 }}>

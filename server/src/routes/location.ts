@@ -161,7 +161,7 @@ export function routesLocation(db: DB) {
 
   // Écran 13 – choix du vélo
   r.post('/abonne/locations', abo, (req, res) => {
-    if (!req.session.carteVerifiee) throw new ErreurMetier(401, 'Identifiez-vous avec votre carte et votre code secret.');
+    // La connexion (carte d'abonné + code secret, CU12) vaut identification : pas de seconde saisie.
     const { velo_id } = valider(z.object({ velo_id: z.coerce.number().int() }), req.body);
     const u = utilisateur(req);
     const enCours = db
@@ -386,8 +386,15 @@ export function routesLocation(db: DB) {
 
   r.get('/occ/restitution/:numero', (req, res) => {
     const { carte, loc } = locationParCarte(req.params.numero);
-    const velo = db.prepare('SELECT numero_serie FROM velo WHERE id = ?').get(loc.velo_id);
-    res.json({ carte: carte.numero, velo, ...calculRemboursement(loc) });
+    const velo = db.prepare('SELECT numero_serie, type, couleur FROM velo WHERE id = ?').get(loc.velo_id);
+    const nomStation = (id: number | null) =>
+      id == null ? null : (db.prepare('SELECT nom FROM station WHERE id = ?').get(id) as { nom: string } | undefined)?.nom ?? null;
+    res.json({
+      carte: carte.numero, velo, debut: loc.debut, duree_prevue_min: loc.duree_prevue_min, frais: loc.frais,
+      station_depart: nomStation(loc.station_depart_id), station_destination: nomStation(loc.station_destination_id),
+      station_destination_id: loc.station_destination_id,
+      ...calculRemboursement(loc),
+    });
   });
 
   r.post('/occ/restitution', (req, res) => {

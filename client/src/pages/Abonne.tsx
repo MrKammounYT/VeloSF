@@ -1,115 +1,45 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { api, type StationLocation, type VeloSimple } from '../api';
+import { Icone } from '../icones';
 import {
-  Alerte, Champ, Dialogue, EnTete, Etapes, Filtre, Pagination, PiedDePage, Recherche, couleurCarre, heure, norm, useDonnees, usePagination,
+  Alerte, Champ, Docks, EnTete, Filtre, Pagination, Parcours, Recherche, Teinte, heure, norm, useDonnees, usePagination,
 } from '../composants/commun';
 import { useRafraichirResume } from '../composants/Coquille';
 
 interface Etat {
-  carteVerifiee: boolean; numero_carte: string;
+  numero_carte: string;
   location: null | { id: number; velo_id: number; numero_serie: string; type: string; couleur: string; station_depart: string; station_depart_id: number; debut: string };
 }
 const useEtat = () => useDonnees(() => api.get<Etat>('/abonne/etat'));
+const useStations = () => useDonnees(() => api.get<{ stations: StationLocation[] }>('/stations-location'));
 
-/** Écran 12 – CU5 étape 1 : carte d'abonné et code secret. */
-export function AbonneIdentification() {
-  const navigate = useNavigate();
-  const { donnees: etat } = useEtat();
-  const [carte, setCarte] = useState('');
-  const [code, setCode] = useState('');
-  const [erreur, setErreur] = useState<string | null>(null);
+/**
+ * Parcours guidé CU5 / CU7. L'abonné s'est déjà identifié à la connexion (carte + code secret, CU12) :
+ * pas de seconde saisie. Les étapes s'enchaînent sans pouvoir être sautées.
+ */
+const ETAPES = ['Choisir un vélo', 'Location en cours', 'Restitution'];
 
-  const continuer = async (e: FormEvent) => {
-    e.preventDefault();
-    setErreur(null);
-    try {
-      await api.post('/abonne/verifier-carte', { numero_carte: carte, code });
-      navigate('/abonne/velos');
-    } catch (err) {
-      setErreur((err as Error).message);
-      setCode('');
-    }
-  };
-
-  return (
-    <>
-      <EnTete titre="Louer un vélo" sousTitre="Étape 1 sur 4 · carte d’abonné et code secret." />
-      <Etapes active={1} />
-      {etat?.location && (
-        <Alerte type="info">Vous avez déjà une location en cours (vélo {etat.location.numero_serie}). <Link to="/abonne/confirmation">Voir ma location</Link></Alerte>
-      )}
-      <div className="g2">
-        <form className="card" onSubmit={continuer} noValidate>
-          <h3>Votre carte</h3>
-          <Champ libelle="Numéro de carte">
-            <span className="in"><input type="text" value={carte} onChange={(e) => setCarte(e.target.value)} placeholder="Ex. : 000123" autoComplete="off" /></span>
-          </Champ>
-          <Champ libelle="Code secret">
-            <span className="in"><input type="password" value={code} onChange={(e) => setCode(e.target.value)} placeholder="••••" /></span>
-          </Champ>
-          <Alerte>{erreur}</Alerte>
-          <button type="submit" className="btn p">Continuer</button>
-        </form>
-        <section className="card">
-          <h3>Aide</h3>
-          <div className="mut">Passez votre carte d’abonné sur la borne puis saisissez votre code secret. Code erroné : un message vous invite à réessayer ; après plusieurs essais la carte est bloquée.</div>
-          {erreur ? <span className="chip bad" style={{ alignSelf: 'flex-start' }}>Code incorrect</span>
-            : etat?.carteVerifiee ? <span className="chip ok" style={{ alignSelf: 'flex-start' }}>Carte vérifiée</span> : null}
-        </section>
-      </div>
-      <PiedDePage />
-    </>
-  );
+/** Entrée du menu « Louer un vélo » : ouvre l'étape en cours. */
+export function AbonneLocation() {
+  const { donnees } = useEtat();
+  if (!donnees) return <div className="chargement">Chargement…</div>;
+  return <Navigate to={donnees.location ? '/abonne/confirmation' : '/abonne/velos'} replace />;
 }
 
-/** Dialogue « Signaler un vélo défectueux » (CU5 scénario alternatif, H8). */
-function DialogueSignalement({ velos, enCours, onFermer, onFait }: {
-  velos: VeloSimple[]; enCours: Etat['location']; onFermer: () => void; onFait: (texte: string) => void;
-}) {
-  const options = [...(enCours ? [{ id: enCours.velo_id, numero_serie: enCours.numero_serie, type: enCours.type, couleur: enCours.couleur }] : []), ...velos];
-  const [velo, setVelo] = useState(String(options[0]?.id ?? ''));
-  const [diag, setDiag] = useState('');
-  const [erreur, setErreur] = useState<string | null>(null);
-  const envoyer = async () => {
-    try {
-      await api.post('/abonne/signaler', { velo_id: Number(velo), diagnostic: diag });
-      const v = options.find((o) => String(o.id) === velo);
-      onFait(`Merci : le vélo ${v?.numero_serie} est signalé défectueux et retiré de la location. Choisissez un autre vélo.`);
-    } catch (e) {
-      setErreur((e as Error).message);
-    }
-  };
-  return (
-    <Dialogue titre="Signaler un vélo défectueux" onFermer={onFermer} actions={<>
-      <button type="button" className="btn p" onClick={envoyer} disabled={!velo}>Signaler et rendre le vélo</button>
-      <button type="button" className="btn" onClick={onFermer}>Annuler</button>
-    </>}>
-      <Champ libelle="Vélo">
-        <span className="in"><select value={velo} onChange={(e) => setVelo(e.target.value)}>
-          {options.map((v) => <option key={v.id} value={v.id}>{v.numero_serie} · {v.type} · {v.couleur}{enCours?.velo_id === v.id ? ' (votre vélo)' : ''}</option>)}
-        </select></span>
-      </Champ>
-      <label className="f">Problème constaté<textarea value={diag} onChange={(e) => setDiag(e.target.value)} placeholder="Ex. : pneu dégonflé, frein inefficace…" /></label>
-      <span className="mut">Une réclamation est transmise au Responsable (hypothèse H8).</span>
-      <Alerte>{erreur}</Alerte>
-    </Dialogue>
-  );
-}
-
-/** Écran 13 – CU5 étape 2 : choix de la station de départ et d'un vélo disponible. */
+/** Écran 13 – CU5 étape 1 : choix de la station de départ et d'un vélo disponible. */
 export function AbonneVelos() {
   const navigate = useNavigate();
   const rafraichirResume = useRafraichirResume();
-  const { donnees: etat, recharger: rechargerEtat } = useEtat();
-  const { donnees: st } = useDonnees(() => api.get<{ stations: StationLocation[] }>('/stations-location'));
+  const { donnees: etat } = useEtat();
+  const { donnees: st } = useStations();
   const [station, setStation] = useState('');
   const { donnees: velos, recharger } = useDonnees(
     () => (station ? api.get<{ velos: VeloSimple[] }>(`/location/velos?station_id=${station}`) : Promise.resolve({ velos: [] })), [station]);
   const [q, setQ] = useState('');
   const [type, setType] = useState('tous');
-  const [signaler, setSignaler] = useState(false);
-  const [msg, setMsg] = useState<{ type: 'ok' | 'bad'; texte: string } | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [envoi, setEnvoi] = useState<number | null>(null);
 
   useEffect(() => {
     if (st && !station) setStation(String((st.stations.find((s) => s.velos_disponibles > 0) ?? st.stations[0])?.id ?? ''));
@@ -119,27 +49,30 @@ export function AbonneVelos() {
     (!q || norm(v.numero_serie).includes(norm(q)) || norm(v.couleur).includes(norm(q))) && (type === 'tous' || v.type === type)), [velos, q, type]);
   const pag = usePagination(lignes, 6);
 
-  if (etat && !etat.carteVerifiee && !etat.location) return <Navigate to="/abonne/identification" replace />;
+  // Une location est déjà en cours (H9 : une seule à la fois) : on reste sur l'étape suivante
+  if (etat?.location) return <Navigate to="/abonne/confirmation" replace />;
 
   const choisir = async (v: VeloSimple) => {
     setMsg(null);
+    setEnvoi(v.id);
     try {
       await api.post('/abonne/locations', { velo_id: v.id });
       rafraichirResume();
       navigate('/abonne/confirmation');
     } catch (e) {
-      setMsg({ type: 'bad', texte: (e as Error).message });
+      setMsg((e as Error).message);
       recharger();
+    } finally {
+      setEnvoi(null);
     }
   };
 
   const types = [...new Set((velos?.velos ?? []).map((v) => v.type))];
   return (
     <>
-      <EnTete titre="Choisir un vélo" sousTitre="Étape 2 sur 4 · vélos disponibles dans votre station." />
-      <Etapes active={2} />
-      {etat?.location && <Alerte type="warn">Vous avez déjà une location en cours (hypothèse H9 : une seule à la fois). <Link to="/abonne/confirmation">Voir ma location</Link></Alerte>}
-      {msg && <Alerte type={msg.type} onFermer={() => setMsg(null)}>{msg.texte}</Alerte>}
+      <EnTete titre="Louer un vélo" sousTitre="Choisissez votre station de départ puis un vélo disponible" />
+      <Parcours etapes={ETAPES} active={1} />
+      <Alerte onFermer={() => setMsg(null)}>{msg}</Alerte>
       <div className="g21">
         <section className="card">
           <h3>Vélos disponibles</h3>
@@ -153,13 +86,17 @@ export function AbonneVelos() {
             <Filtre libelle="Type" valeur={type} onChange={setType} options={[['tous', 'Tous les types'], ...types.map((t) => [t, t] as [string, string])]} />
           </div>
           <table>
-            <thead><tr><th>N° de série</th><th>Type</th><th>Couleur</th><th>État</th><th>Action</th></tr></thead>
+            <thead><tr><th>N° de série</th><th>Type</th><th>Couleur</th><th>État</th><th></th></tr></thead>
             <tbody>
               {pag.visibles.map((v) => (
                 <tr key={v.id}>
-                  <td><span className="sq" style={{ background: couleurCarre(v.id) }} /><span className="nm">{v.numero_serie}</span></td>
+                  <td><Teinte couleur={v.couleur} /><span className="nm">{v.numero_serie}</span></td>
                   <td>{v.type}</td><td>{v.couleur}</td><td><span className="chip ok">OK</span></td>
-                  <td><button type="button" className="al fort" onClick={() => choisir(v)} disabled={!!etat?.location}>Choisir</button></td>
+                  <td style={{ textAlign: 'right' }}>
+                    <button type="button" className="btn sm p" onClick={() => choisir(v)} disabled={envoi != null}>
+                      {envoi === v.id ? 'Un instant…' : 'Choisir ce vélo'}
+                    </button>
+                  </td>
                 </tr>
               ))}
               {velos && lignes.length === 0 && <tr><td colSpan={5} className="vide">Aucun vélo disponible dans cette station : choisissez une autre station.</td></tr>}
@@ -168,138 +105,238 @@ export function AbonneVelos() {
           <Pagination {...pag} />
         </section>
         <section className="card">
-          <h3>Vélo défectueux ?</h3>
-          <div className="mut">Rendez un vélo en mauvais état et prenez-en un autre.</div>
-          <button type="button" className="btn" onClick={() => setSignaler(true)}>Signaler un vélo défectueux</button>
+          <h3>Votre carte</h3>
+          <div className="big">{etat?.numero_carte ?? '…'}</div>
+          <div className="mut">Vous êtes identifié avec cette carte d’abonné. Le vélo choisi vous est attribué jusqu’à sa restitution.</div>
+          <Link to="/abonne/defectueux" className="btn danger" style={{ alignSelf: 'flex-start' }}><Icone nom="alerte" taille={15} />Signaler un vélo défectueux</Link>
         </section>
       </div>
-      <PiedDePage />
-      {signaler && (
-        <DialogueSignalement velos={velos?.velos ?? []} enCours={etat?.location ?? null} onFermer={() => setSignaler(false)}
-          onFait={(t) => { setSignaler(false); setMsg({ type: 'ok', texte: t }); recharger(); rechargerEtat(); rafraichirResume(); }} />
-      )}
     </>
   );
 }
 
-/** Écran 14 – CU5 étape 3 : location confirmée. */
+/** Écran 14 – CU5 étape 2 : location confirmée. */
 export function AbonneConfirmation() {
-  const navigate = useNavigate();
-  const rafraichirResume = useRafraichirResume();
   const { donnees: etat } = useEtat();
-  const [signaler, setSignaler] = useState(false);
   if (!etat) return <div className="chargement">Chargement…</div>;
   const l = etat.location;
+  if (!l) return <Navigate to="/abonne/velos" replace />;
   return (
     <>
-      <EnTete titre="Location confirmée" sousTitre="Étape 3 sur 4 · bon trajet." />
-      <Etapes active={3} />
-      {!l ? (
+      <EnTete titre="Location confirmée" sousTitre="Bon trajet" />
+      <Parcours etapes={ETAPES} active={2} />
+      <div className="g2">
         <section className="card">
-          <h3>Aucune location en cours</h3>
-          <div className="mut">Identifiez-vous puis choisissez un vélo pour commencer une location.</div>
-          <Link to="/abonne/identification" className="btn p" style={{ alignSelf: 'flex-start' }}>Louer un vélo</Link>
+          <h3>Votre location</h3>
+          <div className="recap">
+            <div><span>Vélo</span><b>{l.numero_serie} · {l.type} · {l.couleur}</b></div>
+            <div><span>Départ</span><b>{l.station_depart}</b></div>
+            <div><span>Heure de départ</span><b>{heure(l.debut)}</b></div>
+          </div>
+          <span className="chip ok" style={{ alignSelf: 'flex-start' }}>Location en cours</span>
         </section>
-      ) : (
-        <div className="g2">
-          <section className="card">
-            <h3>Récapitulatif</h3>
-            <div className="li">Vélo : {l.numero_serie} · {l.type} · {l.couleur}</div>
-            <div className="li">Départ : {l.station_depart}</div>
-            <div className="li">Heure : {heure(l.debut)}</div>
-            <span className="chip ok" style={{ alignSelf: 'flex-start' }}>Location en cours</span>
-          </section>
-          <section className="card">
-            <h3>Pour terminer</h3>
-            <div className="mut">Restituez le vélo dans une station proche de votre destination.</div>
-            <Link to="/abonne/restitution" className="btn p" style={{ alignSelf: 'flex-start' }}>Restituer le vélo</Link>
-            <button type="button" className="cx-lien" onClick={() => setSignaler(true)}>Le vélo est défectueux ? Le rendre et en prendre un autre</button>
-          </section>
-        </div>
-      )}
-      <PiedDePage />
-      {signaler && l && (
-        <DialogueSignalement velos={[]} enCours={l} onFermer={() => setSignaler(false)}
-          onFait={() => { rafraichirResume(); navigate('/abonne/velos'); }} />
-      )}
+        <section className="card">
+          <h3>Arrivé à destination ?</h3>
+          <div className="mut">Restituez le vélo dans une station proche de votre destination ayant une place libre.</div>
+          <div className="btns">
+            <Link to="/abonne/restitution" className="btn p">Restituer le vélo</Link>
+            <Link to="/abonne/defectueux" className="btn danger">Le vélo est défectueux</Link>
+          </div>
+        </section>
+      </div>
     </>
   );
 }
 
-/** Écran 15 – CU7 restitution (abonné). */
+/** Écran 15 – CU7 étape 3 : restitution (abonné). */
 export function AbonneRestitution() {
   const rafraichirResume = useRafraichirResume();
   const { donnees: etat } = useEtat();
-  const { donnees: st, recharger } = useDonnees(() => api.get<{ stations: StationLocation[] }>('/stations-location'));
+  const { donnees: st, recharger } = useStations();
   const [choix, setChoix] = useState<number | null>(null);
   const [bonEtat, setBonEtat] = useState(true);
   const [probleme, setProbleme] = useState('');
-  const [msg, setMsg] = useState<{ type: 'ok' | 'bad'; texte: string } | null>(null);
-  const [fini, setFini] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [fini, setFini] = useState<{ station: string; reclamation: boolean } | null>(null);
+  const [envoi, setEnvoi] = useState(false);
   const stations = useMemo(() => [...(st?.stations ?? [])].sort((a, b) => b.places_libres - a.places_libres), [st]);
   const pag = usePagination(stations, 6);
 
+  if (!etat) return <div className="chargement">Chargement…</div>;
+  if (!etat.location && !fini) return <Navigate to="/abonne/velos" replace />;
+
   const valider = async () => {
     setMsg(null);
-    if (!choix) return setMsg({ type: 'bad', texte: 'Choisissez une station d’arrivée.' });
+    if (!choix) return setMsg('Choisissez une station d’arrivée.');
+    setEnvoi(true);
     try {
       const r = await api.post<{ reclamation: boolean }>('/abonne/restitution', { station_id: choix, bon_etat: bonEtat, probleme });
-      const nom = stations.find((s) => s.id === choix)?.nom;
-      setMsg({ type: 'ok', texte: `Vélo restitué à ${nom}. Merci !${r.reclamation ? ' Le problème signalé a été transmis au Responsable.' : ''}` });
-      setFini(true);
+      setFini({ station: stations.find((s) => s.id === choix)?.nom ?? '', reclamation: r.reclamation });
       rafraichirResume();
       recharger();
     } catch (e) {
-      setMsg({ type: 'bad', texte: (e as Error).message });
+      setMsg((e as Error).message);
       recharger();
+    } finally {
+      setEnvoi(false);
     }
   };
 
-  if (etat && !etat.location && !fini) {
+  if (fini) {
     return (
       <>
-        <EnTete titre="Restituer un vélo" sousTitre="Étape 4 sur 4 · choisissez la station d’arrivée." />
-        <Etapes active={4} />
-        <section className="card"><h3>Aucune location en cours</h3><Link to="/abonne/identification" className="btn p" style={{ alignSelf: 'flex-start' }}>Louer un vélo</Link></section>
+        <EnTete titre="Vélo restitué" sousTitre="Merci d’avoir utilisé VéloSf" />
+        <Parcours etapes={ETAPES} active={4} />
+        <section className="card">
+          <h3>Location terminée</h3>
+          <Alerte type="ok">
+            Vélo restitué à {fini.station}.{fini.reclamation ? ' Le problème signalé a été transmis au Responsable.' : ''}
+          </Alerte>
+          <Link to="/abonne/velos" className="btn p" style={{ alignSelf: 'flex-start' }}>Nouvelle location</Link>
+        </section>
       </>
     );
   }
+
   return (
     <>
-      <EnTete titre="Restituer un vélo" sousTitre="Étape 4 sur 4 · choisissez la station d’arrivée." />
-      <Etapes active={4} />
-      {msg && <Alerte type={msg.type} onFermer={() => setMsg(null)}>{msg.texte}</Alerte>}
-      {fini ? (
-        <section className="card"><h3>Location terminée</h3><Link to="/abonne/identification" className="btn p" style={{ alignSelf: 'flex-start' }}>Nouvelle location</Link></section>
+      <EnTete titre="Restituer le vélo" sousTitre="Choisissez la station d’arrivée et indiquez l’état du vélo" />
+      <Parcours etapes={ETAPES} active={3} />
+      <Alerte onFermer={() => setMsg(null)}>{msg}</Alerte>
+      <div className="g21">
+        <section className="card">
+          <h3>1. Station d’arrivée</h3>
+          <table>
+            <thead><tr><th>Station</th><th>Places libres</th><th></th></tr></thead>
+            <tbody>
+              {pag.visibles.map((s) => (
+                <tr key={s.id} className={choix === s.id ? 'sel' : ''}>
+                  <td><span className="nm">{s.nom}</span></td>
+                  <td><span className="occ"><Docks compact capacite={s.capacite} velos={s.nb_velos} disponibles={s.velos_disponibles} /><span className="mono">{s.places_libres}</span></span></td>
+                  <td style={{ textAlign: 'right' }}>{s.places_libres > 0
+                    ? (
+                      <button type="button" className={`btn sm${choix === s.id ? ' p' : ''}`} aria-pressed={choix === s.id} onClick={() => setChoix(s.id)}>
+                        {choix === s.id ? <><Icone nom="valide" taille={14} />Choisie</> : 'Choisir'}
+                      </button>
+                    )
+                    : <span className="chip warn">Pleine</span>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <Pagination {...pag} />
+        </section>
+        <section className="card">
+          <h3>2. État du vélo</h3>
+          <label className="chk"><input type="checkbox" checked={bonEtat} onChange={(e) => setBonEtat(e.target.checked)} /> Le vélo est en bon état</label>
+          {!bonEtat && (
+            <label className="f">Problème constaté<textarea value={probleme} onChange={(e) => setProbleme(e.target.value)} placeholder="Ex. : frein inefficace" /></label>
+          )}
+          <div className="recap">
+            <div><span>Vélo</span><b>{etat.location?.numero_serie}</b></div>
+            <div><span>Station d’arrivée</span><b>{stations.find((s) => s.id === choix)?.nom ?? 'à choisir'}</b></div>
+          </div>
+          <button type="button" className="btn p" onClick={valider} disabled={!choix || envoi}>{envoi ? 'Restitution…' : 'Valider la restitution'}</button>
+        </section>
+      </div>
+    </>
+  );
+}
+
+/** CU5 scénario alternatif (H8) – signaler un vélo défectueux, accessible depuis le menu. */
+export function AbonneDefectueux() {
+  const navigate = useNavigate();
+  const rafraichirResume = useRafraichirResume();
+  const { donnees: etat, recharger: rechargerEtat } = useEtat();
+  const { donnees: st } = useStations();
+  const [station, setStation] = useState('');
+  const { donnees: velos, recharger } = useDonnees(
+    () => (station ? api.get<{ velos: VeloSimple[] }>(`/location/velos?station_id=${station}`) : Promise.resolve({ velos: [] })), [station]);
+  const [velo, setVelo] = useState('');
+  const [diag, setDiag] = useState('');
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [fait, setFait] = useState<{ serie: string; etaitLoue: boolean } | null>(null);
+
+  const enCours = etat?.location ?? null;
+  useEffect(() => { if (enCours) setVelo(String(enCours.velo_id)); }, [enCours]);
+  useEffect(() => {
+    if (st && !station) setStation(String((st.stations.find((s) => s.velos_disponibles > 0) ?? st.stations[0])?.id ?? ''));
+  }, [st, station]);
+  useEffect(() => { if (!enCours && velos) setVelo(String(velos.velos[0]?.id ?? '')); }, [velos, enCours]);
+
+  const envoyer = async (e: FormEvent) => {
+    e.preventDefault();
+    setErreur(null);
+    if (!velo) return setErreur('Choisissez le vélo concerné.');
+    try {
+      await api.post('/abonne/signaler', { velo_id: Number(velo), diagnostic: diag });
+      const etaitLoue = !!enCours && String(enCours.velo_id) === velo;
+      const serie = etaitLoue ? enCours!.numero_serie : velos?.velos.find((v) => String(v.id) === velo)?.numero_serie ?? '';
+      setFait({ serie, etaitLoue });
+      setDiag('');
+      rafraichirResume();
+      rechargerEtat();
+      recharger();
+    } catch (err) {
+      setErreur((err as Error).message);
+    }
+  };
+
+  return (
+    <>
+      <EnTete titre="Vélo défectueux" sousTitre="Signalez un vélo en mauvais état : il est retiré de la location et le Responsable est prévenu" />
+      {fait ? (
+        <section className="card">
+          <h3>Merci pour votre signalement</h3>
+          <Alerte type="ok">
+            Le vélo {fait.serie} est signalé défectueux et retiré de la location.
+            {fait.etaitLoue ? ' Votre location est clôturée : vous pouvez prendre un autre vélo.' : ''}
+          </Alerte>
+          <div className="btns">
+            <button type="button" className="btn p" onClick={() => navigate('/abonne/location')}>{fait.etaitLoue ? 'Choisir un autre vélo' : 'Louer un vélo'}</button>
+            <button type="button" className="btn" onClick={() => setFait(null)}>Signaler un autre vélo</button>
+          </div>
+        </section>
       ) : (
         <div className="g21">
+          <form className="card" onSubmit={envoyer} noValidate>
+            <h3>Quel vélo pose problème ?</h3>
+            {enCours ? (
+              <div className="recap">
+                <div><span>Votre vélo en location</span><b>{enCours.numero_serie} · {enCours.type} · {enCours.couleur}</b></div>
+                <div><span>Pris à</span><b>{enCours.station_depart} à {heure(enCours.debut)}</b></div>
+              </div>
+            ) : (
+              <div className="g2">
+                <Champ libelle="Station">
+                  <span className="in"><select value={station} onChange={(e) => setStation(e.target.value)}>
+                    {st?.stations.map((s) => <option key={s.id} value={s.id}>{s.nom}</option>)}
+                  </select></span>
+                </Champ>
+                <Champ libelle="Vélo">
+                  <span className="in"><select value={velo} onChange={(e) => setVelo(e.target.value)}>
+                    {velos?.velos.length === 0 && <option value="">Aucun vélo disponible ici</option>}
+                    {velos?.velos.map((v) => <option key={v.id} value={v.id}>{v.numero_serie} · {v.type} · {v.couleur}</option>)}
+                  </select></span>
+                </Champ>
+              </div>
+            )}
+            <label className="f">Problème constaté<textarea value={diag} onChange={(e) => setDiag(e.target.value)} placeholder="Ex. : pneu dégonflé, frein inefficace…" /></label>
+            <Alerte>{erreur}</Alerte>
+            <div className="btns">
+              <button type="submit" className="btn p" disabled={!velo}>{enCours ? 'Signaler et rendre le vélo' : 'Signaler le vélo'}</button>
+            </div>
+          </form>
           <section className="card">
-            <h3>Stations avec places libres</h3>
-            <table>
-              <thead><tr><th>Station</th><th>Places libres</th><th>Action</th></tr></thead>
-              <tbody>
-                {pag.visibles.map((s) => (
-                  <tr key={s.id} className={choix === s.id ? 'sel' : ''}>
-                    <td><span className="sq" style={{ background: couleurCarre(s.id) }} /><span className="nm">{s.nom}</span></td>
-                    <td>{s.places_libres}</td>
-                    <td>{s.places_libres > 0
-                      ? <button type="button" className="al fort" aria-pressed={choix === s.id} onClick={() => setChoix(s.id)}>{choix === s.id ? 'Choisie' : 'Choisir'}</button>
-                      : <span className="chip warn">Pleine</span>}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <Pagination {...pag} />
-          </section>
-          <section className="card">
-            <h3>État du vélo</h3>
-            <label className="chk"><input type="checkbox" checked={bonEtat} onChange={(e) => setBonEtat(e.target.checked)} /> Le vélo est en bon état</label>
-            <label className="f">Signaler un problème<textarea value={probleme} onChange={(e) => setProbleme(e.target.value)} placeholder="Optionnel" /></label>
-            <button type="button" className="btn p" onClick={valider}>Valider la restitution</button>
+            <h3>Que se passe-t-il ensuite ?</h3>
+            <ol className="col" style={{ margin: 0, paddingLeft: 18, gap: 8 }}>
+              {enCours && <li>Votre location est clôturée et le vélo reste dans sa station de départ.</li>}
+              <li>Le vélo n’est plus proposé à la location.</li>
+              <li>Une réclamation est transmise au Responsable, qui planifie la réparation.</li>
+            </ol>
           </section>
         </div>
       )}
-      <PiedDePage />
     </>
   );
 }

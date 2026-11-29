@@ -35,6 +35,8 @@ const TRACES: Record<string, ReactNode> = {
   horloge: (<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>),
   haut: <path d="M6 15l6-6 6 6" />,
   croix: <path d="M6 6l12 12M18 6L6 18" />,
+  valide: <path d="M5 12l5 5 9-10" />,
+  ajouter: <path d="M12 5v14M5 12h14" />,
 };
 
 export type NomIcone = keyof typeof TRACES;

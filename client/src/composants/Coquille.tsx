@@ -51,16 +51,15 @@ export function Coquille({ profil }: { profil: ProfilAffiche }) {
         <aside className="sb" aria-label="Menu principal">
           <div className="brand">
             <i><Icone nom="velo" /></i>VéloSf
-            <span className="pn"><Icone nom="panneau" /></span>
           </div>
           <nav aria-label={`Menu ${LIBELLE_PROFIL[profil]}`}>
             {sections.map((s) => (
               <div key={s.titre}>
-                <div className="sec"><Icone nom="section" taille={14} />{s.titre}</div>
+                <div className="sec">{s.titre}</div>
                 {s.entrees.map((e) => {
                   const badge = e.badge && resume?.badges[e.badge];
                   return (
-                    <Link key={e.chemin} to={e.chemin} className={`nav${actif === e ? ' on' : ''}`} aria-current={actif === e ? 'page' : undefined}>
+                    <Link key={e.chemin} to={e.chemin} className={`nav${actif === e ? ' on' : ''}${e.danger ? ' danger' : ''}`} aria-current={actif === e ? 'page' : undefined}>
                       <Icone nom={e.icone} />{e.libelle}
                       {badge ? <span className="bd">{badge}</span> : null}
                     </Link>
@@ -89,7 +88,6 @@ export function Coquille({ profil }: { profil: ProfilAffiche }) {
         <div className="mw">
           <div className="tb">
             <span className="crumb">
-              <Icone nom="grille" />
               <span className="mut">{LIBELLE_PROFIL[profil]}</span>
               <Icone nom="droite" taille={12} />
               <b style={{ fontWeight: 500 }}>{actif?.libelle ?? ''}</b>

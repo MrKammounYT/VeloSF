@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api, type Station } from '../api';
 import { Icone } from '../icones';
-import { Alerte, EnTete, PiedDePage, useDonnees } from '../composants/commun';
+import { Alerte, EnTete, useDonnees } from '../composants/commun';
 import { CarteSchematique } from '../composants/CarteSchematique';
 
 type TypeEtape = 'prise' | 'depot' | 'collecte';
@@ -86,7 +86,7 @@ export function Itineraire() {
   const trajet = etapes.map((e) => e.station_id);
   return (
     <>
-      <EnTete titre="Préparer un itinéraire" sousTitre="Du plus rempli au plus vide, avec collecte des vélos en panne." />
+      <EnTete titre="Préparer un itinéraire" sousTitre="Du plus rempli au plus vide, avec collecte des vélos en panne" />
       <div className="g12">
         <section className="card">
           <h3>Étapes</h3>
@@ -148,7 +148,6 @@ export function Itineraire() {
           <span className="mut">Les numéros sur la carte suivent l’ordre des étapes. Couleurs : vert équilibrée, orange pleine, rouge vide.</span>
         </section>
       </div>
-      <PiedDePage />
     </>
   );
 }

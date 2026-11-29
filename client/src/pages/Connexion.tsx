@@ -7,7 +7,6 @@ import { ACCUEIL } from '../menus';
 import { Alerte } from '../composants/commun';
 
 const PROFILS: [Profil, string][] = [['abonne', 'Abonné'], ['technicien', 'Technicien'], ['responsable', 'Responsable']];
-const EXEMPLE: [string, number, number][] = [['Station A', 11, 12], ['Station B', 3, 12], ['Station C', 7, 12]];
 
 /** Écran 01 – CU12 S'authentifier. */
 export function Connexion() {
@@ -52,17 +51,6 @@ export function Connexion() {
         <div className="brand"><i><Icone nom="velo" /></i>VéloSf</div>
         <h1>Le vélo en libre-service dans la région de Sfax.</h1>
         <p>Connectez-vous pour louer un vélo, gérer le parc ou suivre vos missions de redistribution.</p>
-        <span className="sp" />
-        <div className="cx-board" aria-label="Exemple illustratif d’occupation">
-          <div className="row"><b style={{ fontWeight: 500 }}>Occupation des stations</b><span className="chip">Aperçu</span></div>
-          {EXEMPLE.map(([nom, n, cap]) => (
-            <div key={nom} className="col" style={{ gap: 8 }}>
-              <div className="row"><span>{nom}</span><span className="mut">Exemple</span></div>
-              <div className="dots">{Array.from({ length: cap }, (_, i) => <i key={i} className={`d${i < n ? ' f' : ''}`} />)}</div>
-            </div>
-          ))}
-          <span className="mut">Exemple illustratif : le tableau de bord réel est réservé au Responsable.</span>
-        </div>
       </section>
       <section className="cx-side">
         <form className="cx-card" onSubmit={soumettre} noValidate>
@@ -90,14 +78,10 @@ export function Connexion() {
           <Alerte type="info" onFermer={() => setInfo(null)}>{info}</Alerte>
           <button type="submit" className="btn p" disabled={envoi}>{envoi ? 'Connexion…' : 'Se connecter'}</button>
           <button type="button" className="cx-lien" onClick={codeOublie}>Code secret oublié ?</button>
-          <Link to="/occasionnel/informations" className="cx-alt">
+          <Link to="/occasionnel/location" className="cx-alt">
             <Icone nom="profil" taille={22} />
             <span><b>Utilisateur occasionnel ?</b><span className="mut">Louer sans compte, avec carte à durée limitée</span></span>
           </Link>
-          <div className="demo">
-            Comptes de démonstration (code secret <code>1234</code>) : abonné <code>000123</code>,
-            technicien <code>tech1</code>, responsable <code>responsable</code>.
-          </div>
         </form>
       </section>
     </div>

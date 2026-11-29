@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, ErreurApi, type Station } from '../api';
-import { Alerte, Champ, EnTete, PiedDePage } from '../composants/commun';
+import { Alerte, Champ, EnTete } from '../composants/commun';
 import { CarteSchematique } from '../composants/CarteSchematique';
 import { useRafraichirResume } from '../composants/Coquille';
 
@@ -47,7 +47,7 @@ export function StationFormulaire() {
   const err = (c: string) => (erreur?.champ === c ? erreur.texte : null);
   return (
     <>
-      <EnTete titre={id ? `Modifier la station ${nom}` : 'Nouvelle station'} sousTitre="Renseigner l’adresse et la capacité." />
+      <EnTete titre={id ? `Modifier la station ${nom}` : 'Nouvelle station'} sousTitre="Renseigner l’adresse et la capacité" />
       <div className="g21">
         <form className="card" onSubmit={enregistrer} noValidate>
           <h3>Informations de la station</h3>
@@ -80,7 +80,6 @@ export function StationFormulaire() {
           <span className="mut">{pos ? `Position choisie : ${pos.x} / ${pos.y}` : 'Cliquez sur la carte pour placer la station.'}</span>
         </section>
       </div>
-      <PiedDePage />
     </>
   );
 }

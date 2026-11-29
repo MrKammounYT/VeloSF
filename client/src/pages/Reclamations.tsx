@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { api, type StationLocation } from '../api';
 import { Icone } from '../icones';
 import {
-  Alerte, BoutonExport, Champ, Dialogue, EnTete, Filtre, Pagination, PiedDePage, PlusActions, Recherche,
-  couleurCarre, exporterCSV, jjmmaaaa, norm, useDonnees, usePagination,
+  Alerte, BoutonExport, Champ, Dialogue, EnTete, Filtre, Pagination, PlusActions, Recherche,
+  exporterCSV, jjmmaaaa, norm, useDonnees, usePagination,
 } from '../composants/commun';
 import { useRafraichirResume } from '../composants/Coquille';
 
@@ -69,7 +69,7 @@ export function Reclamations() {
 
   return (
     <>
-      <EnTete titre="Réclamations de réparation" sousTitre="Déposées par les techniciens lors du contrôle." />
+      <EnTete titre="Réclamations de réparation" sousTitre="Déposées par les techniciens lors du contrôle" />
       <Alerte>{erreur}</Alerte>
       {msg && !traiter && <Alerte type={msg.type} onFermer={() => setMsg(null)}>{msg.texte}</Alerte>}
       <section className="card">
@@ -89,7 +89,7 @@ export function Reclamations() {
           <tbody>
             {pag.visibles.map((r) => (
               <tr key={r.id}>
-                <td><span className="sq" style={{ background: couleurCarre(r.velo_id) }} /><span className="nm">{r.numero_serie}</span></td>
+                <td><span className="nm">{r.numero_serie}</span></td>
                 <td>{r.diagnostic}</td>
                 <td>{auteur(r)}</td>
                 <td><span className="clk"><Icone nom="horloge" taille={14} />{jjmmaaaa(r.date_reclamation)}</span></td>
@@ -112,7 +112,6 @@ export function Reclamations() {
         </table>
         <Pagination {...pag} />
       </section>
-      <PiedDePage />
 
       {voir && (
         <Dialogue titre={`Réclamation · ${voir.numero_serie}`} onFermer={() => setVoir(null)}

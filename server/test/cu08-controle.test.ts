@@ -20,6 +20,19 @@ describe('CU8 – Contrôler les vélos et enregistrer une réclamation', () => 
     expect(fin.body).toMatchObject({ total: 50, ok: 1, anomalies: 1, non_controles: 48 });
   });
 
+  it('alternatif : annuler un « OK » saisi par erreur, liste des réclamations du technicien', async () => {
+    const t = await connecter(ctx.app, 'technicien', 'tech1');
+    const [premier] = (await t.get('/api/controle')).body.velos;
+    await t.post('/api/controle').send({ velo_id: premier.id });
+    expect((await t.delete(`/api/controle/${premier.id}`)).status).toBe(200);
+    const apres = (await t.get('/api/controle')).body.velos.find((v: { id: number }) => v.id === premier.id);
+    expect(apres.resultat).toBeNull();
+    expect((await t.delete(`/api/controle/${premier.id}`)).status).toBe(404);
+    await t.post('/api/reclamations').send({ numero_serie: 'VS-0150', diagnostic: 'Selle cassée' });
+    const mes = (await t.get('/api/mes-reclamations')).body.reclamations;
+    expect(mes.some((r: { numero_serie: string }) => r.numero_serie === 'VS-0150')).toBe(true);
+  });
+
   it('exceptions : diagnostic vide, vélo déjà sous réclamation ouverte', async () => {
     const t = await connecter(ctx.app, 'technicien', 'tech1');
     expect((await t.post('/api/reclamations').send({ numero_serie: 'VS-0150', diagnostic: '' })).status).toBe(400);

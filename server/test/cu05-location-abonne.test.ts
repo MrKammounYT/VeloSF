@@ -38,8 +38,6 @@ describe('CU5 – Louer un vélo (abonné)', () => {
     const faux = await a.post('/api/abonne/verifier-carte').send({ numero_carte: '000123', code: '0000' });
     expect(faux.status).toBe(401);
     expect(faux.body.erreur).toMatch(/incorrect/);
-    expect((await a.post('/api/abonne/locations').send({ velo_id: veloDisponible(ctx.db, 'Thyna') })).status).toBe(401);
-    await a.post('/api/abonne/verifier-carte').send({ numero_carte: '000123', code: '1234' });
     // Gare de Sfax : 3 vélos, tous sous réclamation → aucun disponible
     expect((await a.get(`/api/location/velos?station_id=${station(ctx.db, 'Gare de Sfax').id}`)).body.velos).toEqual([]);
     await a.post('/api/abonne/locations').send({ velo_id: veloDisponible(ctx.db, 'Thyna') });

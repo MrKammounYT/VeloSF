@@ -12,11 +12,11 @@ import { Fournisseurs } from './pages/Fournisseurs';
 import { AchatVelo } from './pages/AchatVelo';
 import { Reclamations } from './pages/Reclamations';
 import { Planification } from './pages/Planification';
-import { Equilibre } from './pages/Equilibre';
+import { Equilibre, Mouvements } from './pages/Equilibre';
 import { Itineraire } from './pages/Itineraire';
 import { OrdreMission } from './pages/OrdreMission';
-import { AbonneIdentification, AbonneVelos, AbonneConfirmation, AbonneRestitution } from './pages/Abonne';
-import { OccInformations, OccPaiement, OccCarte, OccVelo, OccRestitution } from './pages/Occasionnel';
+import { AbonneLocation, AbonneVelos, AbonneConfirmation, AbonneRestitution, AbonneDefectueux } from './pages/Abonne';
+import { OccLocation, OccInformations, OccPaiement, OccCarte, OccVelo, OccRestitution } from './pages/Occasionnel';
 import { TechControle } from './pages/TechControle';
 import { TechReclamation } from './pages/TechReclamation';
 import { TechMission, TechFinMission } from './pages/TechMission';
@@ -53,6 +53,7 @@ export function App() {
         <Route path="/reclamations" element={<Reclamations />} />
         <Route path="/planification" element={<Planification />} />
         <Route path="/equilibre" element={<Equilibre />} />
+        <Route path="/mouvements" element={<Mouvements />} />
         <Route path="/itineraires" element={<Itineraire />} />
         <Route path="/ordres" element={<OrdreMission />} />
       </Route>
@@ -65,14 +66,17 @@ export function App() {
       </Route>
 
       <Route element={<Garde profil="abonne"><Coquille profil="abonne" /></Garde>}>
-        <Route path="/abonne/identification" element={<AbonneIdentification />} />
+        <Route path="/abonne/location" element={<AbonneLocation />} />
+        <Route path="/abonne/identification" element={<Navigate to="/abonne/location" replace />} />
         <Route path="/abonne/velos" element={<AbonneVelos />} />
         <Route path="/abonne/confirmation" element={<AbonneConfirmation />} />
         <Route path="/abonne/restitution" element={<AbonneRestitution />} />
+        <Route path="/abonne/defectueux" element={<AbonneDefectueux />} />
       </Route>
 
       {/* Utilisateur occasionnel : sans compte (H4) */}
       <Route element={<Coquille profil="occasionnel" />}>
+        <Route path="/occasionnel/location" element={<OccLocation />} />
         <Route path="/occasionnel/informations" element={<OccInformations />} />
         <Route path="/occasionnel/paiement" element={<OccPaiement />} />
         <Route path="/occasionnel/carte" element={<OccCarte />} />

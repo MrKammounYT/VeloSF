@@ -72,6 +72,14 @@ export function routesMaintenance(db: DB) {
     res.json({ ok: true });
   });
 
+  // Annuler un « OK » saisi par erreur (seul un résultat OK du jour peut être retiré ; une anomalie passe par une réclamation)
+  r.delete('/controle/:veloId', tech, (req, res) => {
+    const veloId = Number(req.params.veloId);
+    const n = db.prepare(`DELETE FROM controle WHERE velo_id = ? AND date_controle = ? AND resultat = 'ok'`).run(veloId, jourISO()).changes;
+    if (!n) throw new ErreurMetier(404, 'Aucun contrôle OK à annuler pour ce vélo aujourd’hui.');
+    res.json({ ok: true });
+  });
+
   r.post('/controle/terminer', tech, (_req, res) => {
     const auj = jourISO();
     const total = (db.prepare('SELECT COUNT(*) n FROM velo WHERE station_id IS NOT NULL').get() as { n: number }).n;
@@ -93,6 +101,21 @@ export function routesMaintenance(db: DB) {
       .get(req.params.serie);
     if (!v) throw new ErreurMetier(404, 'Vélo introuvable.');
     res.json({ velo: v });
+  });
+
+  // Réclamations déposées par le technicien connecté (écran 21)
+  r.get('/mes-reclamations', tech, (req, res) => {
+    const lignes = db
+      .prepare(
+        `SELECT r.id, r.diagnostic, r.date_reclamation, r.statut, v.numero_serie, v.type, s.nom AS station, rp.date_prevue
+         FROM reclamation r JOIN velo v ON v.id = r.velo_id
+         LEFT JOIN station s ON s.id = v.station_id
+         LEFT JOIN reparation rp ON rp.reclamation_id = r.id
+         WHERE r.technicien_id = ?
+         ORDER BY r.date_reclamation DESC, r.id DESC`,
+      )
+      .all(utilisateur(req).id);
+    res.json({ reclamations: lignes });
   });
 
   r.post('/reclamations', tech, (req, res) => {

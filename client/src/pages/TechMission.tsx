@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, type StationLocation } from '../api';
-import { Alerte, Champ, Dialogue, EnTete, PiedDePage, Stat, heure, jjmmaaaa, useDonnees } from '../composants/commun';
+import { Alerte, Champ, Dialogue, EnTete, Stat, heure, jjmmaaaa, useDonnees } from '../composants/commun';
 import { CarteSchematique } from '../composants/CarteSchematique';
 import { useRafraichirResume } from '../composants/Coquille';
 
@@ -50,7 +50,7 @@ export function TechMission() {
   if (!m.ordre) {
     return (
       <>
-        <EnTete titre="Ma mission" sousTitre="Ordre reçu du Responsable." />
+        <EnTete titre="Ma mission" sousTitre="Ordre reçu du Responsable" />
         <section className="card"><h3>Aucune mission</h3><div className="mut">Vous n’avez pas d’ordre de mission en attente. Le Responsable vous en enverra un quand des stations seront déséquilibrées.</div></section>
       </>
     );
@@ -61,7 +61,7 @@ export function TechMission() {
   const indexCourant = p ? etapes.indexOf(etapes.find((e) => e.id === p.id)!) : undefined;
   return (
     <>
-      <EnTete titre="Ma mission" sousTitre="Ordre reçu du Responsable." />
+      <EnTete titre="Ma mission" sousTitre="Ordre reçu du Responsable" />
       <div className="g12">
         <section className="card">
           <h3>Étapes</h3>
@@ -98,7 +98,6 @@ export function TechMission() {
           <CarteMission etapes={etapes} indexCourant={indexCourant} />
         </section>
       </div>
-      <PiedDePage />
       {nonRealisable && (
         <Dialogue titre="Étape non réalisable" onFermer={() => setNonRealisable(false)} actions={<>
           <button type="button" className="btn p" onClick={() => marquer(true)} disabled={!commentaire.trim()}>Valider</button>
@@ -142,7 +141,7 @@ export function TechFinMission() {
   if (erreur && !fini) {
     return (
       <>
-        <EnTete titre="Fin de mission" sousTitre="Récapitulatif avant clôture." />
+        <EnTete titre="Fin de mission" sousTitre="Récapitulatif avant clôture" />
         <section className="card"><h3>Aucune mission en cours</h3><Link to="/mission" className="btn" style={{ alignSelf: 'flex-start' }}>Ma mission</Link></section>
       </>
     );
@@ -150,7 +149,7 @@ export function TechFinMission() {
   const restantes = r ? r.etapes_total - r.etapes_terminees : 0;
   return (
     <>
-      <EnTete titre="Fin de mission" sousTitre="Récapitulatif avant clôture." />
+      <EnTete titre="Fin de mission" sousTitre="Récapitulatif avant clôture" />
       <div className="g3">
         <Stat libelle="Vélos déplacés" valeur={r?.velos_deplaces ?? '…'} />
         <Stat libelle="Vélos en panne collectés" valeur={r?.velos_collectes ?? '…'} />
@@ -168,7 +167,6 @@ export function TechFinMission() {
             : <button type="button" className="btn g" onClick={terminer} disabled={restantes > 0}>Terminer la mission</button>}
         </div>
       </section>
-      <PiedDePage />
     </>
   );
 }

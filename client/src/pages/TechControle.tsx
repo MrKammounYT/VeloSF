@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import {
-  Alerte, Dialogue, EnTete, Filtre, Pagination, PiedDePage, PlusActions, Recherche, couleurCarre, jjmmaaaa, norm, useDonnees, usePagination,
+  Alerte, Dialogue, EnTete, Filtre, Pagination, PlusActions, Recherche, Teinte, jjmmaaaa, norm, useDonnees, usePagination,
 } from '../composants/commun';
 
 interface VeloControle {
@@ -43,11 +43,22 @@ export function TechControle() {
       recharger();
     }
   };
+  /** Retire un « OK » saisi par erreur : le vélo redevient « à contrôler ». */
+  const annulerOk = async (v: VeloControle) => {
+    setMsg(null);
+    try {
+      await api.del(`/controle/${v.id}`);
+      setDonnees((d) => d && { ...d, velos: d.velos.map((x) => (x.id === v.id ? { ...x, resultat: null } : x)) });
+    } catch (e) {
+      setMsg((e as Error).message);
+      recharger();
+    }
+  };
   const terminer = async () => setBilan(await api.post('/controle/terminer'));
 
   return (
     <>
-      <EnTete titre="Contrôle quotidien" sousTitre="Vérifier chaque vélo et signaler les anomalies."
+      <EnTete titre="Contrôle quotidien" sousTitre="Vérifier chaque vélo et signaler les anomalies"
         actions={<button type="button" className="btn p" onClick={terminer}>Terminer le contrôle</button>} />
       <Alerte>{erreur ?? msg}</Alerte>
       <section className="card">
@@ -64,18 +75,26 @@ export function TechControle() {
           <tbody>
             {pag.visibles.map((v) => (
               <tr key={v.id}>
-                <td><span className="sq" style={{ background: couleurCarre(v.id) }} /><span className="nm">{v.numero_serie}</span> <span className="mut">· {v.type}</span></td>
+                <td><Teinte couleur={v.couleur} /><span className="nm">{v.numero_serie}</span> <span className="mut">· {v.type}</span></td>
                 <td>{v.station}</td>
                 <td>
                   {v.resultat === 'anomalie' ? <span className="chip bad">Anomalie signalée</span>
                     : v.reclamation_ouverte ? <span className="chip warn">Sous réclamation</span>
-                      : <label className="chk"><input type="radio" name={`r${v.id}`} checked={v.resultat === 'ok'} onChange={() => ok(v)} /> OK</label>}
+                      : (
+                        <label className="chk" title={v.resultat === 'ok' ? 'Décocher pour annuler' : 'Cocher si le vélo est en bon état'}>
+                          <input type="checkbox" checked={v.resultat === 'ok'} onChange={() => (v.resultat === 'ok' ? annulerOk(v) : ok(v))} /> OK
+                        </label>
+                      )}
                 </td>
                 <td>
                   <span className="acts">
                     <button type="button" className="al" disabled={!!v.reclamation_ouverte}
                       onClick={() => navigate(`/reclamation?velo=${encodeURIComponent(v.numero_serie)}`)}>Signaler</button>
-                    <PlusActions actions={[{ libelle: 'Marquer OK', onClick: () => ok(v), desactive: !!v.reclamation_ouverte || v.resultat === 'ok' }]} />
+                    <PlusActions actions={[
+                      v.resultat === 'ok'
+                        ? { libelle: 'Annuler le OK', onClick: () => annulerOk(v) }
+                        : { libelle: 'Marquer OK', onClick: () => ok(v), desactive: !!v.reclamation_ouverte || v.resultat === 'anomalie' },
+                    ]} />
                   </span>
                 </td>
               </tr>
@@ -85,7 +104,6 @@ export function TechControle() {
         </table>
         <Pagination {...pag} />
       </section>
-      <PiedDePage />
       {bilan && (
         <Dialogue titre="Contrôle terminé" onFermer={() => setBilan(null)} actions={<button type="button" className="btn p" onClick={() => setBilan(null)}>Fermer</button>}>
           <div className="li">Vélos contrôlés OK · {bilan.ok}</div>

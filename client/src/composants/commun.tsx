@@ -22,8 +22,32 @@ export function duree(min: number) {
   const h = Math.floor(min / 60), m = min % 60;
   return h ? `${h} h${m ? ` ${String(m).padStart(2, '0')}` : ''}` : `${m} min`;
 }
-const COULEURS = ['#f29b5b', '#ef6b6b', '#f2c14e', '#4fb3d9', '#6fcf6f', '#a78bfa'];
-export const couleurCarre = (i: number) => COULEURS[Math.abs(i) % COULEURS.length];
+// ---------- Teinte réelle d'un vélo (pastille à côté du n° de série)
+const TEINTES: Record<string, string> = {
+  noir: '#1f1b16', blanc: '#ffffff', gris: '#9a958c', argent: '#c9c6bf', rouge: '#c2412d', bleu: '#1e4f8f',
+  vert: '#2f7d4f', jaune: '#e2b23a', orange: '#d9772b', rose: '#d97a96', violet: '#6d4f9c', marron: '#7a5233', beige: '#d8c7a6',
+};
+const cleTeinte = (c: string) => c.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim().split(/\s+/)[0];
+/** Pastille de la couleur du vélo (« Rouge », « Noir »…) ; neutre si la couleur n'est pas reconnue. */
+export function Teinte({ couleur }: { couleur: string }) {
+  const fond = TEINTES[cleTeinte(couleur)];
+  return <span className={`teinte${fond ? '' : ' inconnue'}`} style={fond ? { background: fond } : undefined} title={couleur} aria-hidden="true" />;
+}
+
+/**
+ * Rangée de bornes d'une station : une pastille par place.
+ * Bleu : vélo disponible · ambre : vélo présent mais hors service · anneau : place libre.
+ */
+export function Docks({ capacite, velos, disponibles, compact }: { capacite: number; velos: number; disponibles: number; compact?: boolean }) {
+  return (
+    <span className={`docks${compact ? ' compact' : ''}`} role="img"
+      aria-label={`${velos} vélo(s) sur ${capacite} places, dont ${disponibles} disponible(s)`}>
+      {Array.from({ length: capacite }, (_, i) => (
+        <i key={i} className={i < disponibles ? 'v' : i < velos ? 'p' : ''} />
+      ))}
+    </span>
+  );
+}
 
 // ---------- Données
 export function useDonnees<T>(charger: () => Promise<T>, deps: unknown[] = []) {
@@ -57,27 +81,36 @@ export function EnTete({ titre, sousTitre, actions }: { titre: ReactNode; sousTi
   );
 }
 
-export function Stat({ libelle, valeur, icone = 'barres' }: { libelle: string; valeur: ReactNode; icone?: NomIcone }) {
+/** Chiffre clé : un libellé, un nombre, éventuellement une précision. Pas d'icône décorative. */
+export function Stat({ libelle, valeur, detail }: { libelle: string; valeur: ReactNode; icone?: NomIcone; detail?: ReactNode }) {
   return (
     <div className="stat">
-      <div className="tile">
-        <div className="tl"><span className="ib2"><Icone nom={icone} taille={14} /></span><span className="mut">{libelle}</span></div>
-        <b>{valeur}</b>
-      </div>
+      <span className="stat-l">{libelle}</span>
+      <b className="stat-v">{valeur}</b>
+      {detail && <span className="stat-d">{detail}</span>}
     </div>
   );
 }
 
-export function Etapes({ active, total = 4 }: { active: number; total?: number }) {
+/**
+ * Indicateur de progression d'un parcours (location abonné, location occasionnelle, restitution).
+ * Non cliquable : on avance uniquement en validant l'étape en cours.
+ */
+export function Parcours({ etapes, active }: { etapes: string[]; active: number }) {
   return (
-    <div className="steps" aria-label={`Étape ${active} sur ${total}`}>
-      {Array.from({ length: total }, (_, i) => <span key={i} className={i < active ? 'on' : ''} />)}
-    </div>
+    <ol className="parcours" aria-label={`Étape ${active} sur ${etapes.length} : ${etapes[active - 1]}`}>
+      {etapes.map((libelle, i) => {
+        const n = i + 1;
+        const etat = n < active ? 'fait' : n === active ? 'on' : '';
+        return (
+          <li key={libelle} className={etat} aria-current={n === active ? 'step' : undefined}>
+            <span className="pn">{n < active ? <Icone nom="valide" taille={14} /> : n}</span>
+            <span className="pl">{libelle}</span>
+          </li>
+        );
+      })}
+    </ol>
   );
-}
-
-export function PiedDePage() {
-  return <span className="ft">Données de démonstration (fictives).</span>;
 }
 
 // ---------- Messages
@@ -212,7 +245,7 @@ export function PlusActions({ actions }: { actions: { libelle: string; onClick: 
   );
 }
 
-export function Dialogue({ titre, children, onFermer, actions }: { titre: string; children: ReactNode; onFermer: () => void; actions: ReactNode }) {
+export function Dialogue({ titre, children, onFermer, actions, large }: { titre: string; children: ReactNode; onFermer: () => void; actions: ReactNode; large?: boolean }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onFermer();
     document.addEventListener('keydown', k);
@@ -220,7 +253,7 @@ export function Dialogue({ titre, children, onFermer, actions }: { titre: string
   }, [onFermer]);
   return (
     <div className="voile" onMouseDown={(e) => e.target === e.currentTarget && onFermer()}>
-      <div className="card dialogue" role="dialog" aria-modal="true" aria-label={titre}>
+      <div className={`card dialogue${large ? ' large' : ''}`} role="dialog" aria-modal="true" aria-label={titre}>
         <div className="row"><h3>{titre}</h3><button type="button" className="mo" aria-label="Fermer" onClick={onFermer}><Icone nom="croix" /></button></div>
         {children}
         <div className="btns">{actions}</div>

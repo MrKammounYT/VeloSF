@@ -1,10 +1,14 @@
 import type { ProfilAffiche } from './api';
 import type { NomIcone } from './icones';
 
-export interface EntreeMenu { libelle: string; chemin: string; icone: NomIcone; badge?: string; actifAussi?: string[] }
+export interface EntreeMenu { libelle: string; chemin: string; icone: NomIcone; badge?: string; actifAussi?: string[]; danger?: boolean }
 export interface SectionMenu { titre: string; entrees: EntreeMenu[] }
 
-/** Menus par profil (docs/03-ecrans.md, « Menus par profil »). */
+/**
+ * Menus par profil (docs/03-ecrans.md, « Menus par profil »).
+ * Les parcours guidés (location abonné, location occasionnelle) n'ont qu'une entrée : les étapes
+ * s'enchaînent dans la page et ne peuvent pas être sautées depuis le menu.
+ */
 export const MENUS: Record<ProfilAffiche, SectionMenu[]> = {
   responsable: [
     { titre: 'Flotte', entrees: [
@@ -18,6 +22,7 @@ export const MENUS: Record<ProfilAffiche, SectionMenu[]> = {
     ] },
     { titre: 'Répartition', entrees: [
       { libelle: 'Équilibre des stations', chemin: '/equilibre', icone: 'barres' },
+      { libelle: 'Mouvements de location', chemin: '/mouvements', icone: 'horloge' },
       { libelle: 'Itinéraires', chemin: '/itineraires', icone: 'parcours' },
       { libelle: 'Ordres de mission', chemin: '/ordres', icone: 'document' },
     ] },
@@ -25,7 +30,7 @@ export const MENUS: Record<ProfilAffiche, SectionMenu[]> = {
   technicien: [
     { titre: 'Maintenance', entrees: [
       { libelle: 'Contrôle quotidien', chemin: '/controle', icone: 'presse' },
-      { libelle: 'Réclamation', chemin: '/reclamation', icone: 'alerte' },
+      { libelle: 'Réclamations', chemin: '/reclamation', icone: 'alerte' },
     ] },
     { titre: 'Répartition', entrees: [
       { libelle: 'Ma mission', chemin: '/mission', icone: 'drapeau', badge: 'mission' },
@@ -34,19 +39,18 @@ export const MENUS: Record<ProfilAffiche, SectionMenu[]> = {
   ],
   abonne: [
     { titre: 'Location', entrees: [
-      { libelle: 'Identification', chemin: '/abonne/identification', icone: 'identite' },
-      { libelle: 'Choisir un vélo', chemin: '/abonne/velos', icone: 'velo' },
-      { libelle: 'Confirmation', chemin: '/abonne/confirmation', icone: 'coche' },
+      { libelle: 'Louer un vélo', chemin: '/abonne/location', icone: 'velo', actifAussi: ['/abonne/velos', '/abonne/confirmation', '/abonne/restitution'] },
     ] },
-    { titre: 'Retour', entrees: [{ libelle: 'Restitution', chemin: '/abonne/restitution', icone: 'retour' }] },
+    { titre: 'Assistance', entrees: [
+      { libelle: 'Vélo défectueux', chemin: '/abonne/defectueux', icone: 'alerte', danger: true },
+    ] },
   ],
   occasionnel: [
     { titre: 'Location', entrees: [
-      { libelle: 'Mes informations', chemin: '/occasionnel/informations', icone: 'profil' },
-      { libelle: 'Paiement', chemin: '/occasionnel/paiement', icone: 'paiement' },
-      { libelle: 'Carte délivrée', chemin: '/occasionnel/carte', icone: 'ticket', actifAussi: ['/occasionnel/velo'] },
+      { libelle: 'Louer un vélo', chemin: '/occasionnel/location', icone: 'velo',
+        actifAussi: ['/occasionnel/informations', '/occasionnel/paiement', '/occasionnel/carte', '/occasionnel/velo'] },
     ] },
-    { titre: 'Retour', entrees: [{ libelle: 'Restitution', chemin: '/occasionnel/restitution', icone: 'retour' }] },
+    { titre: 'Retour', entrees: [{ libelle: 'Rendre le vélo', chemin: '/occasionnel/restitution', icone: 'retour' }] },
   ],
 };
 
@@ -56,5 +60,5 @@ export const LIBELLE_PROFIL: Record<ProfilAffiche, string> = {
 
 /** Page d'accueil de chaque profil après connexion. */
 export const ACCUEIL: Record<ProfilAffiche, string> = {
-  responsable: '/stations', technicien: '/controle', abonne: '/abonne/identification', occasionnel: '/occasionnel/informations',
+  responsable: '/stations', technicien: '/controle', abonne: '/abonne/location', occasionnel: '/occasionnel/location',
 };

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, type Station } from '../api';
-import { Alerte, ChipVelo, Dialogue, EnTete, Pagination, PiedDePage, Stat, couleurCarre, libelleStatutStation, useDonnees, usePagination } from '../composants/commun';
+import { Alerte, ChipVelo, Docks, Dialogue, EnTete, Pagination, Stat, Teinte, libelleStatutStation, useDonnees, usePagination } from '../composants/commun';
 import { CarteSchematique } from '../composants/CarteSchematique';
 import { useRafraichirResume } from '../composants/Coquille';
 
@@ -52,7 +52,7 @@ export function StationDetail() {
             <tbody>
               {pag.visibles.map((v) => (
                 <tr key={v.id}>
-                  <td><span className="sq" style={{ background: couleurCarre(v.id) }} /><span className="nm">{v.numero_serie}</span></td>
+                  <td><Teinte couleur={v.couleur} /><span className="nm">{v.numero_serie}</span></td>
                   <td>{v.type}</td><td>{v.couleur}</td>
                   <td><ChipVelo etat={v.etat} reclamation={v.reclamation_ouverte} /></td>
                 </tr>
@@ -65,11 +65,10 @@ export function StationDetail() {
         <section className="card">
           <h3>Emplacement</h3>
           <CarteSchematique hauteur={210} stations={tous.donnees?.stations ?? [s]} surligner={s.id} />
-          <div className="bar"><i style={{ width: `${s.occupation}%` }} /></div>
+          <Docks capacite={s.capacite} velos={s.nb_velos} disponibles={s.velos_disponibles} />
           <span className="mut">Occupation : {s.occupation} %</span>
         </section>
       </div>
-      <PiedDePage />
       {confirmer && (
         <Dialogue titre="Supprimer la station" onFermer={() => setConfirmer(false)} actions={<>
           <button type="button" className="btn p" onClick={supprimer}>Supprimer</button>

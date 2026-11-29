@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, type Station } from '../api';
 import {
-  BoutonExport, ChipStation, EnTete, Filtre, Pagination, PiedDePage, PlusActions, Recherche, Stat, Alerte,
-  classeOccupation, couleurCarre, exporterCSV, libelleStatutStation, norm, useDonnees, usePagination,
+  BoutonExport, ChipStation, EnTete, Filtre, Pagination, PlusActions, Recherche, Stat, Alerte,
+  Docks, classeOccupation, exporterCSV, libelleStatutStation, norm, useDonnees, usePagination,
 } from '../composants/commun';
 import { useRafraichirResume } from '../composants/Coquille';
 
@@ -57,7 +57,7 @@ export function StationsListe() {
   const t = donnees?.totaux;
   return (
     <>
-      <EnTete titre="Gérer les stations" sousTitre="Adresse, capacité et nombre de vélos de chaque station."
+      <EnTete titre="Gérer les stations" sousTitre="Adresse, capacité et nombre de vélos de chaque station"
         actions={<Link to="/stations/nouvelle" className="btn p">+ Nouvelle station</Link>} />
       <div className="g4">
         <Stat libelle="Stations" valeur={t?.stations ?? '…'} />
@@ -83,11 +83,11 @@ export function StationsListe() {
           <tbody>
             {pag.visibles.map((s) => (
               <tr key={s.id}>
-                <td><span className="sq" style={{ background: couleurCarre(s.id) }} /><span className="nm">{s.nom}</span></td>
+                <td><span className="nm">{s.nom}</span></td>
                 <td>{s.adresse}</td>
                 <td>{s.capacite}</td>
                 <td>{s.nb_velos}</td>
-                <td><span className={`pc ${classeOccupation(s.statut)}`}>{s.occupation} %</span></td>
+                <td><span className="occ"><Docks compact capacite={s.capacite} velos={s.nb_velos} disponibles={s.velos_disponibles} /><span className={`pc ${classeOccupation(s.statut)}`}>{s.occupation} %</span></span></td>
                 <td><ChipStation statut={s.statut} /></td>
                 <td>
                   <span className="acts">
@@ -106,7 +106,6 @@ export function StationsListe() {
         </table>
         <Pagination {...pag} />
       </section>
-      <PiedDePage />
     </>
   );
 }

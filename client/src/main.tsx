@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import '../../design/tokens.css';
 import '../../design/app-shell-and-components.css';
 import './styles/app.css';
+import './styles/theme.css';
 import { FournisseurAuth } from './auth';
 import { App } from './App';
 

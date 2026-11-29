@@ -96,7 +96,7 @@ button.li:hover:not(.on) { background: #f1f1f0; }
 
 /* Dialogue */
 .voile { position: fixed; inset: 0; background: rgba(17, 17, 17, .35); display: flex; align-items: center; justify-content: center; z-index: 50; }
-.dialogue { width: min(460px, 92vw); box-shadow: 0 20px 50px rgba(0, 0, 0, .18); }
+.dialogue { width: min(460px, 92vw); max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0, 0, 0, .18); }
 
 /* Carte courte durée (écran 18) */
 .sw .big { color: #fff; }
@@ -104,13 +104,11 @@ button.li:hover:not(.on) { background: #f1f1f0; }
 /* Écran 01 – connexion, aligné sur le style des écrans 02 à 23 (fond clair, cartes blanches) */
 .cx { font-family: Inter, sans-serif; font-size: 13px; color: #111; background: #f7f7f7; min-height: 100vh; box-sizing: border-box; padding: 24px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; }
 .cx * { box-sizing: border-box; }
-.cx-hero { background: #fff; border: 1px solid #ececec; border-radius: 20px; padding: 40px; display: flex; flex-direction: column; gap: 24px; }
-.cx-hero .brand { font-size: 20px; padding: 0; }
+.cx-hero { background: #fff; border: 1px solid #ececec; border-radius: 20px; padding: 40px; display: flex; flex-direction: column; gap: 24px; align-items: center; justify-content: center; text-align: center; }
+.cx-hero .brand { font-size: 20px; padding: 0; justify-content: center; }
 .cx-hero .brand i { width: 36px; height: 36px; border-radius: 10px; }
 .cx-hero h1 { margin: 0; font-size: 38px; font-weight: 500; line-height: 1.12; letter-spacing: -1.2px; max-width: 520px; }
 .cx-hero p { margin: 0; color: #6b6b66; font-size: 15px; max-width: 480px; line-height: 1.5; }
-.cx-board { background: #f6f6f5; border: 1px solid #efefee; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-.cx-board .d { width: 12px; height: 12px; }
 .cx-side { display: flex; align-items: center; justify-content: center; padding: 24px; }
 .cx-card { background: #fff; border: 1px solid #ececec; border-radius: 20px; padding: 32px; width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 18px; }
 .cx-card h2 { margin: 0 0 4px; font-size: 24px; font-weight: 500; letter-spacing: -.5px; }
@@ -123,8 +121,53 @@ button.li:hover:not(.on) { background: #f1f1f0; }
 .cx-alt:hover { background: #f1f1f0; }
 .cx-alt b { display: block; font-weight: 600; }
 .cx-lien { align-self: flex-start; border: 0; background: none; padding: 0; color: #111; font: 500 12.5px Inter, sans-serif; text-decoration: underline; }
-.demo { font-size: 12px; color: #6b6b66; line-height: 1.6; border-top: 1px dashed #e4e4e4; padding-top: 12px; }
-.demo code { background: #f4f4f3; padding: 1px 5px; border-radius: 4px; font-size: 11.5px; }
 @media (max-width: 900px) { .cx { grid-template-columns: 1fr; } }
 
 .chargement { color: #6b6b66; padding: 40px 0; text-align: center; }
+
+/* Entrée de menu signalée en rouge (Abonné : « Vélo défectueux ») */
+.nav.danger { color: #b91c1c; }
+.nav.danger:hover { background: #fef2f2; }
+.nav.danger.on, .nav.danger.on:hover { background: #fee2e2; color: #991b1b; }
+
+/* Petits boutons d'action dans les tableaux (« Choisir ») */
+.btn.sm { height: 30px; padding: 0 12px; font-size: 12.5px; gap: 5px; }
+.btn.sm.p:disabled { opacity: .35; }
+
+/* Indicateur de parcours guidé (non cliquable) */
+.parcours { list-style: none; margin: 0; padding: 14px 18px; display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #ececec; border-radius: 14px; counter-reset: none; }
+.parcours li { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; color: #9a9a95; font-size: 13px; font-weight: 500; }
+.parcours li:not(:last-child)::after { content: ''; flex: 1; height: 2px; border-radius: 1px; background: #ececec; min-width: 16px; }
+.parcours li.fait:not(:last-child)::after { background: #111; }
+.parcours .pn { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #dcdcd8; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex: none; background: #fff; }
+.parcours .pl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.parcours li.on { color: #111; }
+.parcours li.on .pn { background: #111; border-color: #111; color: #fff; }
+.parcours li.fait { color: #444; }
+.parcours li.fait .pn { background: #15803d; border-color: #15803d; color: #fff; }
+@media (max-width: 760px) { .parcours li:not(.on) .pl { display: none; } }
+
+/* Récapitulatifs (lignes libellé / valeur) */
+.recap { display: flex; flex-direction: column; gap: 0; }
+.recap > div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #f1f1f0; font-size: 13px; }
+.recap > div:last-child { border-bottom: 0; }
+.recap > div > span:first-child { color: #6b6b66; }
+.recap > div > b { font-weight: 500; text-align: right; }
+.recap > div.total { border-top: 1px solid #e4e4e4; border-bottom: 0; padding-top: 12px; margin-top: 4px; font-size: 15px; }
+.recap > div.total > b { font-weight: 600; }
+
+/* Choix d'une station (restitution) */
+.choix-stations { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.choix-station { text-align: left; border: 1.5px solid #ececec; background: #fff; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; font: 13px Inter, sans-serif; color: #111; cursor: pointer; }
+.choix-station:hover:not(:disabled) { border-color: #b5b5b0; }
+.choix-station.on { border-color: #111; background: #f6f6f5; box-shadow: inset 0 0 0 1px #111; }
+.choix-station:disabled { opacity: .5; cursor: not-allowed; }
+.choix-station b { font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.choix-station .chip { align-self: flex-start; }
+
+/* Section numérotée d'un formulaire guidé */
+.etape-titre { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15px; font-weight: 500; }
+.etape-titre .n { width: 22px; height: 22px; font-size: 11px; }
+.etape-titre.inactif { color: #9a9a95; }
+.etape-titre.inactif .n { background: #dcdcd8; }
+.dialogue.large { width: min(640px, 94vw); }
