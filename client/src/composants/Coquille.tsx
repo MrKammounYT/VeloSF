@@ -17,6 +17,16 @@ export function Coquille({ profil }: { profil: ProfilAffiche }) {
   const { deconnexion, utilisateur } = useAuth();
   const [resume, setResume] = useState<Resume | null>(null);
   const [recherche, setRecherche] = useState('');
+  // Téléphone : le menu latéral s'ouvre par-dessus le contenu
+  const [menuOuvert, setMenuOuvert] = useState(false);
+  useEffect(() => setMenuOuvert(false), [pathname]);
+  useEffect(() => {
+    if (!menuOuvert) return;
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOuvert(false);
+    document.addEventListener('keydown', k);
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', k); document.body.style.overflow = ''; };
+  }, [menuOuvert]);
 
   const rafraichir = useCallback(() => {
     api.get<Resume>('/resume').then(setResume).catch(() => {});
@@ -48,9 +58,13 @@ export function Coquille({ profil }: { profil: ProfilAffiche }) {
   return (
     <CtxResume.Provider value={rafraichir}>
       <div className="app">
-        <aside className="sb" aria-label="Menu principal">
+        {menuOuvert && <div className="sb-voile" onClick={() => setMenuOuvert(false)} aria-hidden="true" />}
+        <aside className={`sb${menuOuvert ? ' ouvert' : ''}`} id="menu-principal" aria-label="Menu principal">
           <div className="brand">
             <i><Icone nom="velo" /></i>VéloSf
+            <button type="button" className="sb-fermer" aria-label="Fermer le menu" onClick={() => setMenuOuvert(false)}>
+              <Icone nom="croix" />
+            </button>
           </div>
           <nav aria-label={`Menu ${LIBELLE_PROFIL[profil]}`}>
             {sections.map((s) => (
@@ -87,9 +101,13 @@ export function Coquille({ profil }: { profil: ProfilAffiche }) {
         </aside>
         <div className="mw">
           <div className="tb">
+            <button type="button" className="tbb tb-menu" aria-label="Ouvrir le menu" aria-controls="menu-principal"
+              aria-expanded={menuOuvert} onClick={() => setMenuOuvert(true)}>
+              <Icone nom="menu" />
+            </button>
             <span className="crumb">
-              <span className="mut">{LIBELLE_PROFIL[profil]}</span>
-              <Icone nom="droite" taille={12} />
+              <span className="mut crumb-profil">{LIBELLE_PROFIL[profil]}</span>
+              <span className="crumb-sep"><Icone nom="droite" taille={12} /></span>
               <b style={{ fontWeight: 500 }}>{actif?.libelle ?? ''}</b>
             </span>
             <span className="sp" />

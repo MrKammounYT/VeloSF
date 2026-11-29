@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { api, ErreurApi, type Station } from '../api';
 import { Alerte, Champ, EnTete, useDonnees } from '../composants/commun';
 import { useRafraichirResume } from '../composants/Coquille';
+import { VeloIllustration } from '../composants/Illustrations';
 
 interface Reponse {
   derniers: { numero_serie: string; type: string; fournisseur: string }[];
@@ -85,6 +86,18 @@ export function AchatVelo() {
             <button type="button" className="btn" onClick={() => { setForm({ ...form, numero_serie: '', couleur: '' }); setMsg(null); }}>Annuler</button>
           </div>
         </form>
+        <div className="col">
+        <section className="card">
+          <h3>Aperçu</h3>
+          <div className="velo-scene">
+            <VeloIllustration type={form.type || donnees?.types[0] || 'Ville'} couleur={form.couleur || 'Gris'} taille="l"
+              titre="Aperçu du vélo en cours de saisie" />
+          </div>
+          <div className="recap">
+            <div><span>Type</span><b>{form.type || donnees?.types[0] || '—'}</b></div>
+            <div><span>Couleur</span><b>{form.couleur || 'à saisir'}</b></div>
+          </div>
+        </section>
         <section className="card">
           <h3>Derniers achats</h3>
           <table>
@@ -92,6 +105,7 @@ export function AchatVelo() {
             <tbody>{donnees?.derniers.map((d) => <tr key={d.numero_serie}><td>{d.numero_serie}</td><td>{d.type}</td><td>{d.fournisseur}</td></tr>)}</tbody>
           </table>
         </section>
+        </div>
       </div>
     </>
   );

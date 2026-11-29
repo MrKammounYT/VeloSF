@@ -1,0 +1,27 @@
+\chapitresansnumero{Conclusion générale}
+
+Ce projet d'intégration nous a conduits à concevoir et à réaliser VéloSf, une application web de location de
+vélos en libre-service pour la société CycloSfaxcity. À partir d'un cas d'étude incomplet, nous avons unifié et
+complété les cas d'utilisation, isolé chaque règle non définie sous forme d'hypothèse configurable, puis
+développé l'application en cinq sprints Scrum, chacun piloté par un membre de l'équipe.
+
+L'application couvre les douze cas d'utilisation pour les quatre profils : le Responsable gère les stations,
+les fournisseurs, les achats, les réparations, l'équilibre des stations, les itinéraires et les ordres de
+mission ; le Technicien contrôle les vélos, dépose les réclamations et exécute les missions ; l'Abonné et
+l'Utilisateur occasionnel louent et restituent un vélo par des parcours guidés. Le nombre de vélos de chaque
+station reste exact après chaque opération, et l'interface s'adapte aux ordinateurs comme aux téléphones. Les
+39 tests automatiques, un fichier par cas d'utilisation, réussissent tous.
+
+Sur le plan personnel, ce projet nous a permis de mettre en pratique la modélisation UML, la conception d'une
+base de données relationnelle, le développement d'une application web complète en TypeScript et le travail en
+équipe selon la méthode Scrum, avec une répartition claire des responsabilités par sprint.
+
+Plusieurs perspectives restent ouvertes :
+\begin{itemize}
+  \item fixer avec CycloSfaxcity les tarifs, le montant de la caution et la règle de retard, puis les
+        renseigner dans le fichier de configuration ;
+  \item remplacer le paiement simulé par un véritable terminal de paiement ;
+  \item remplacer la carte schématique par une carte réelle des stations de Sfax ;
+  \item passer de SQLite à PostgreSQL pour un déploiement en ligne avec de nombreux utilisateurs simultanés ;
+  \item proposer une application mobile pour les abonnés, avec la localisation des stations proches.
+\end{itemize}

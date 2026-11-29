@@ -3,8 +3,9 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { api, ErreurApi, type StationLocation, type VeloSimple } from '../api';
 import { Icone } from '../icones';
 import {
-  Alerte, Champ, Docks, EnTete, Pagination, Parcours, Teinte, duree, heure, jjmmaaaa, montant, useDonnees, usePagination,
+  Alerte, Champ, Docks, EnTete, Pagination, Parcours, duree, heure, jjmmaaaa, montant, useDonnees, usePagination,
 } from '../composants/commun';
+import { VeloIllustration } from '../composants/Illustrations';
 import { useRafraichirResume } from '../composants/Coquille';
 
 interface EtatOcc {
@@ -291,6 +292,7 @@ export function OccVelo() {
         <div className="g2">
           <section className="card">
             <h3>Votre location</h3>
+            <div className="velo-scene"><VeloIllustration type={loc.type} couleur={loc.couleur} taille="l" /></div>
             <div className="recap">
               <div><span>Carte</span><b>{etat.etape.carte?.numero}</b></div>
               <div><span>Vélo</span><b>{loc.numero_serie} · {loc.type} · {loc.couleur}</b></div>
@@ -329,7 +331,7 @@ export function OccVelo() {
             <tbody>
               {pag.visibles.map((v) => (
                 <tr key={v.id}>
-                  <td><Teinte couleur={v.couleur} /><span className="nm">{v.numero_serie}</span></td>
+                  <td><VeloIllustration type={v.type} couleur={v.couleur} taille="s" /><span className="nm">{v.numero_serie}</span></td>
                   <td>{v.type}</td><td>{v.couleur}</td><td><span className="chip ok">OK</span></td>
                   <td style={{ textAlign: 'right' }}>
                     <button type="button" className="btn sm p" onClick={() => choisir(v)} disabled={envoi != null}>
@@ -515,6 +517,7 @@ function RecapLocation({ a }: { a: Apercu }) {
   return (
     <section className="card">
       <h3>Votre location</h3>
+      {a.velo && <div className="velo-scene"><VeloIllustration type={a.velo.type} couleur={a.velo.couleur} taille="m" /></div>}
       <div className="recap">
         <div><span>Vélo</span><b>{a.velo ? `${a.velo.numero_serie} · ${a.velo.type}` : '—'}</b></div>
         <div><span>Départ</span><b>{a.station_depart ?? '—'}{a.debut ? ` à ${heure(a.debut)}` : ''}</b></div>

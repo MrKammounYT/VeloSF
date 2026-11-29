@@ -1,0 +1,204 @@
+% =====================================================================
+%  Rapport de projet d'intégration – VéloSf (CycloSfaxcity)
+%  ISET Sfax – Département Technologies de l'Informatique
+%  Compilation : pdflatex main.tex (deux fois, pour la table des matières
+%  et les listes des figures et des tableaux).
+% =====================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ---------------------------------------------------------------------
+%  À COMPLÉTER : informations de la page de garde
+%  (tout ce qui apparaît en rouge entre crochets dans le PDF)
+% ---------------------------------------------------------------------
+\newcommand{\afaire}[1]{\textcolor{red}{[#1]}}
+\newcommand{\titreprojet}{Conception et réalisation d'une application web\\de location de vélos en libre-service « VéloSf »}
+\newcommand{\membreA}{Ahmed KAMMOUN}      % responsable du sprint 1
+\newcommand{\membreB}{Eya LOUHICHI}       % responsable du sprint 2
+\newcommand{\membreC}{Khadija BOUASSIDA}  % responsable du sprint 3
+\newcommand{\membreD}{Ons MAAZOUN}        % responsable du sprint 4
+\newcommand{\membreE}{Yessine HAJKACEM}   % responsable du sprint 5
+\newcommand{\classe}{Projet d'intégration}
+\newcommand{\module}{Méthodes de conception orientées objet (MCO)}
+\newcommand{\encadrant}{M. Atef BOUBAKER}
+\newcommand{\anneeuniv}{2025/2026}
+
+% ---------------------------------------------------------------------
+%  Paquets
+% ---------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\frenchsetup{SmallCapsFigTabCaptions=false}
+\usepackage{newtxtext,newtxmath}          % Times, comme les rapports d'exemple
+\usepackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.5cm,right=2.5cm,headheight=15pt]{geometry}
+\usepackage{setspace}
+\setstretch{1.25}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{float}
+\usepackage{array,tabularx,longtable,multirow}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usepackage{caption}
+\usepackage{etoolbox}
+\usepackage{pifont}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+
+% ---------------------------------------------------------------------
+%  Couleurs (bleu des rapports ISET d'exemple)
+% ---------------------------------------------------------------------
+\definecolor{bleu}{HTML}{1F4E79}
+\definecolor{bleumoyen}{HTML}{4472C4}
+\definecolor{bleuclair}{HTML}{8EAADB}
+\definecolor{bleupale}{HTML}{B4C6E7}
+\definecolor{fondtab}{HTML}{DEEAF6}
+\definecolor{gris}{HTML}{595959}
+
+% ---------------------------------------------------------------------
+%  Légendes : « Tableau n : … » au-dessus, « Figure n : … » en dessous
+% ---------------------------------------------------------------------
+\addto\captionsfrench{%
+  \renewcommand{\tablename}{Tableau}%
+  \renewcommand{\listtablename}{Liste des tableaux}%
+  \renewcommand{\listfigurename}{Liste des figures}%
+  \renewcommand{\contentsname}{Table des matières}%
+}
+\captionsetup{font=small,labelsep=colon,justification=centering}
+\captionsetup[table]{font={small,color=bleumoyen},position=top,skip=4pt}
+\captionsetup[figure]{skip=6pt}
+% Numérotation continue sur tout le rapport (« Figure 22 », « Tableau 4 »), comme dans les exemples
+\counterwithout{figure}{chapter}
+\counterwithout{table}{chapter}
+
+% ---------------------------------------------------------------------
+%  Titres
+% ---------------------------------------------------------------------
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+\renewcommand{\thesection}{\Roman{section}.}
+\renewcommand{\thesubsection}{\arabic{subsection}.}
+\renewcommand{\thesubsubsection}{\alph{subsubsection}.}
+
+% Page de chapitre : « CHAPITRE n » et titre entre des triangles bleus
+\newcommand{\triangleschapitre}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[bleupale] ([xshift=2.2cm,yshift=-3cm]current page.north west) -- ++(6cm,0) -- ++(-6cm,-6cm) -- cycle;
+    \fill[bleuclair] ([xshift=2.2cm,yshift=-3cm]current page.north west) -- ++(4cm,-3.6cm) -- ++(-4cm,-3.6cm) -- cycle;
+    \fill[bleumoyen,draw=bleu] ([xshift=5.2cm,yshift=-3cm]current page.north west) -- ++(5.6cm,0) -- ++(-2.8cm,-2.9cm) -- cycle;
+    \fill[bleupale] ([xshift=-10.5cm,yshift=4.5cm]current page.south east) -- ++(3.5cm,3.5cm) -- ++(3.5cm,-3.5cm) -- cycle;
+    \fill[bleumoyen,draw=bleu] ([xshift=-8.6cm,yshift=4.5cm]current page.south east) -- ++(3.6cm,4.4cm) -- ++(3.6cm,-4.4cm) -- cycle;
+  \end{tikzpicture}}
+\titleformat{\chapter}[display]
+  {\thispagestyle{empty}\vspace*{0.22\textheight}\centering\normalfont}
+  {\triangleschapitre\fontsize{30}{36}\selectfont\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {8pt}
+  {\fontsize{28}{34}\selectfont\color{gris}\MakeUppercase}
+  [\clearpage]
+\titlespacing*{\chapter}{0pt}{0pt}{0pt}
+% Chapitres non numérotés (introduction, conclusion…) : titre simple en haut de page
+\titleformat{name=\chapter,numberless}[block]
+  {\centering\normalfont\bfseries\fontsize{18}{22}\selectfont}{}{0pt}{}
+\titlespacing*{name=\chapter,numberless}{0pt}{0pt}{18pt}
+\assignpagestyle{\chapter}{corps}   % introduction et conclusion générales : en-tête et pied de page
+
+\titleformat{\section}{\normalfont\fontsize{16}{19}\selectfont}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\fontsize{13.5}{16}\selectfont}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalfont\itshape\fontsize{12.5}{15}\selectfont}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+% ---------------------------------------------------------------------
+%  En-tête et pied de page : chapitre en haut, « ISET SFAX | Page | n » en bas
+% ---------------------------------------------------------------------
+\renewcommand{\chaptermark}[1]{\markboth{Chapitre \thechapter~: #1}{}}
+% Style des pages du corps du rapport
+\fancypagestyle{corps}{%
+  \fancyhf{}%
+  \fancyhead[L]{\small\leftmark}%
+  \fancyhead[R]{\small Projet d'intégration}%
+  \fancyfoot[L]{\small ISET SFAX}%
+  \fancyfoot[R]{\small Page | \thepage}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\footrulewidth}{0.4pt}}
+% Pages liminaires (table des matières, listes) : numéro centré seulement
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}}
+% Chapitre non numéroté : en-tête explicite
+\newcommand{\chapitresansnumero}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}\markboth{#1}{}}
+% Introduction et conclusion d'un chapitre : non numérotées mais présentes dans la table des matières
+\newcommand{\sectionsansnumero}[1]{\section*{#1}\addcontentsline{toc}{section}{#1}}
+
+% ---------------------------------------------------------------------
+%  Raccourcis
+% ---------------------------------------------------------------------
+\setlist{itemsep=2pt,topsep=4pt}
+\setlist[itemize]{label=\textbullet}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}m{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+\newcommand{\ok}{\textcolor{bleu}{\ding{51}}}
+
+% Figure : \fig[largeur]{fichier}{légende}{étiquette}
+\newcommand{\fig}[4][0.9\linewidth]{%
+  \begin{figure}[H]\centering
+    \includegraphics[width=#1,height=0.75\textheight,keepaspectratio]{#2}
+    \caption{#3}\label{#4}
+  \end{figure}}
+% Deux captures de téléphone côte à côte
+\newcommand{\figmobile}[6]{%
+  \begin{figure}[H]\centering
+    \begin{minipage}[t]{0.44\linewidth}\centering
+      \includegraphics[height=0.48\textheight]{#1}\captionof{figure}{#2}\label{#3}\end{minipage}\hfill
+    \begin{minipage}[t]{0.44\linewidth}\centering
+      \includegraphics[height=0.48\textheight]{#4}\captionof{figure}{#5}\label{#6}\end{minipage}
+  \end{figure}}
+
+% Description textuelle d'un cas d'utilisation (même présentation que les exemples)
+\newenvironment{descriptioncu}[2]{%
+  \begin{table}[H]\centering\caption{Description textuelle du cas d'utilisation « #1 »}\label{#2}
+  \small\begin{tabular}{|C{3.4cm}|L{\dimexpr\linewidth-3.4cm-4\tabcolsep-3\arrayrulewidth\relax}|}\hline}
+  {\end{tabular}\end{table}}
+\newcommand{\lignecu}[2]{\cellcolor{fondtab}\textbf{#1} & #2 \\ \hline}
+
+% Logo de la page de garde (cadre vide tant que le fichier n'est pas déposé)
+\newcommand{\logo}[2]{\IfFileExists{figures/#1}%
+  {\includegraphics[height=2.1cm]{#1}}%
+  {\fbox{\parbox[c][1.9cm][c]{2.1cm}{\centering\scriptsize\color{gris}#2}}}}
+
+% =====================================================================
+\begin{document}
+
+\pagenumbering{roman}
+\input{pages/garde}
+\input{pages/remerciements}
+
+\cleardoublepage
+\pagestyle{plain}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+\pagestyle{corps}
+\pagenumbering{arabic}
+\input{chapitres/introduction}
+\input{chapitres/ch1-contexte}
+\input{chapitres/ch2-analyse}
+\input{chapitres/ch3-architecture}
+\input{chapitres/ch4-sprint1}
+\input{chapitres/ch5-sprint2}
+\input{chapitres/ch6-sprint3}
+\input{chapitres/ch7-sprint4}
+\input{chapitres/ch8-sprint5}
+\input{chapitres/conclusion}
+\input{chapitres/webographie}
+
+\end{document}

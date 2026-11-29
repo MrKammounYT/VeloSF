@@ -3,8 +3,9 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { api, type StationLocation, type VeloSimple } from '../api';
 import { Icone } from '../icones';
 import {
-  Alerte, Champ, Docks, EnTete, Filtre, Pagination, Parcours, Recherche, Teinte, heure, norm, useDonnees, usePagination,
+  Alerte, Champ, Docks, EnTete, Filtre, Pagination, Parcours, Recherche, heure, norm, useDonnees, usePagination,
 } from '../composants/commun';
+import { VeloIllustration } from '../composants/Illustrations';
 import { useRafraichirResume } from '../composants/Coquille';
 
 interface Etat {
@@ -90,7 +91,7 @@ export function AbonneVelos() {
             <tbody>
               {pag.visibles.map((v) => (
                 <tr key={v.id}>
-                  <td><Teinte couleur={v.couleur} /><span className="nm">{v.numero_serie}</span></td>
+                  <td><VeloIllustration type={v.type} couleur={v.couleur} taille="s" /><span className="nm">{v.numero_serie}</span></td>
                   <td>{v.type}</td><td>{v.couleur}</td><td><span className="chip ok">OK</span></td>
                   <td style={{ textAlign: 'right' }}>
                     <button type="button" className="btn sm p" onClick={() => choisir(v)} disabled={envoi != null}>
@@ -128,6 +129,7 @@ export function AbonneConfirmation() {
       <div className="g2">
         <section className="card">
           <h3>Votre location</h3>
+          <div className="velo-scene"><VeloIllustration type={l.type} couleur={l.couleur} taille="l" /></div>
           <div className="recap">
             <div><span>Vélo</span><b>{l.numero_serie} · {l.type} · {l.couleur}</b></div>
             <div><span>Départ</span><b>{l.station_depart}</b></div>
@@ -301,6 +303,7 @@ export function AbonneDefectueux() {
         <div className="g21">
           <form className="card" onSubmit={envoyer} noValidate>
             <h3>Quel vélo pose problème ?</h3>
+            {enCours && <div className="velo-scene"><VeloIllustration type={enCours.type} couleur={enCours.couleur} taille="m" /></div>}
             {enCours ? (
               <div className="recap">
                 <div><span>Votre vélo en location</span><b>{enCours.numero_serie} · {enCours.type} · {enCours.couleur}</b></div>

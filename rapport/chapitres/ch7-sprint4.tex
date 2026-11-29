@@ -1,0 +1,132 @@
+\chapter{Sprint 4 : location occasionnelle et outils des tableaux}
+
+\sectionsansnumero{Introduction}
+Le quatrième sprint, piloté par \membreD, permet à un utilisateur sans abonnement de louer un vélo : il donne
+son identité, paie les frais et une caution, reçoit une carte de courte durée, choisit un vélo, puis le rend avec
+la carte pour récupérer sa caution. Le sprint ajoute aussi la recherche, les filtres, la pagination et l'export
+CSV des tableaux.
+
+\section{Backlog du sprint}
+{\small
+\begin{longtable}{|C{1.2cm}|C{1.2cm}|L{8.4cm}|C{1.5cm}|C{1.4cm}|}
+\caption{Backlog du sprint 4}\label{tab:backlog-s4}\\ \hline
+\rowcolor{fondtab}\textbf{Tâche} & \textbf{US} & \textbf{Description} & \textbf{Type} & \textbf{Durée (h)} \\ \hline \endfirsthead
+\hline\rowcolor{fondtab}\textbf{Tâche} & \textbf{US} & \textbf{Description} & \textbf{Type} & \textbf{Durée (h)} \\ \hline \endhead
+T41 & US16 & Écran 16 : informations de l'utilisateur occasionnel & Front & 4 \\ \hline
+T42 & US16 & API enregistrement de l'utilisateur occasionnel & Back & 3 \\ \hline
+T43 & US17 & Service de calcul des frais et de la caution (tarifs configurables) & Back & 5 \\ \hline
+T44 & US17 & Écran 17 : paiement & Front & 5 \\ \hline
+T45 & US17 & Gestion du paiement refusé & Back & 3 \\ \hline
+T46 & US18 & API carte courte durée & Back & 4 \\ \hline
+T47 & US18 & Écran 18 : carte délivrée & Front & 4 \\ \hline
+T48 & US18 & Sélection du vélo avec la carte courte durée & Back & 4 \\ \hline
+T49 & US19 & API restitution occasionnel (carte et vélo, remboursement de la caution) & Back & 6 \\ \hline
+T50 & US19 & Écran 19 : restitution guidée et remboursement & Front & 5 \\ \hline
+T51 & US19 & Tests des CU6 et CU7 côté occasionnel & Test & 4 \\ \hline
+T52 & US20 & Définir avec l'équipe la règle de dépassement de durée & Analyse & 2 \\ \hline
+T53 & US20 & Implémenter la règle retenue & Back & 4 \\ \hline
+T66 & US27 & Recherche, filtres et tri des tableaux & Back + Front & 6 \\ \hline
+T67 & US27 & Export CSV & Back & 3 \\ \hline
+T68 & US27 & Pagination & Front & 3 \\ \hline
+\multicolumn{4}{|r|}{\textbf{Total}} & \textbf{65} \\ \hline
+\end{longtable}}
+
+\section{Spécification des besoins}
+\subsection{Diagramme de cas d'utilisation}
+\fig[0.95\linewidth]{uml/uc-sprint4.png}{Diagramme de cas d'utilisation du sprint 4}{fig:uc-s4}
+
+\subsection{Description textuelle des principaux cas d'utilisation}
+\begin{itemize}\item Description textuelle du cas d'utilisation « Louer un vélo (occasionnel) »\end{itemize}
+\begin{descriptioncu}{Louer un vélo (occasionnel)}{tab:cu-louer-occ}
+\lignecu{Acteur}{Utilisateur occasionnel}
+\lignecu{Pré-condition}{La station de départ a au moins un vélo disponible}
+\lignecu{Post-conditions}{Les frais et la caution sont payés, une carte de courte durée est délivrée et une location est ouverte}
+\lignecu{Scénario nominal}{1. L'utilisateur choisit « Louer sans compte » sur l'écran de connexion.\newline
+2. Il saisit son nom, son prénom, sa pièce d'identité (H10), la station de destination et la durée.\newline
+3. Le système affiche les frais d'utilisation, la caution et le total.\newline
+4. L'utilisateur choisit le mode de paiement et valide.\newline
+5. Le système délivre une carte de courte durée.\newline
+6. L'utilisateur choisit un vélo dans sa station de départ ; la location est ouverte.}
+\lignecu{Scénario alternatif}{3a. L'utilisateur revient à l'étape 1 pour modifier la durée ou la destination, tant qu'il n'a pas payé.}
+\lignecu{Exceptions}{2a. Identité incomplète ou durée invalide : message sous le champ.\newline
+2b. Station de destination sans place libre : refusée.\newline
+4a. Paiement refusé : la carte n'est pas délivrée.\newline
+6a. Vélo devenu indisponible : l'utilisateur en choisit un autre.}
+\end{descriptioncu}
+
+\begin{itemize}\item Description textuelle du cas d'utilisation « Restituer un vélo (occasionnel) »\end{itemize}
+\begin{descriptioncu}{Restituer un vélo (occasionnel)}{tab:cu-rest-occ}
+\lignecu{Acteur}{Utilisateur occasionnel}
+\lignecu{Pré-condition}{Une location est en cours avec une carte de courte durée}
+\lignecu{Post-conditions}{La location est clôturée, la carte est restituée et la caution est remboursée}
+\lignecu{Scénario nominal}{1. L'utilisateur choisit « Rendre le vélo » et saisit le numéro de sa carte.\newline
+2. Le système affiche la location : vélo, départ, durée prévue et retard éventuel.\newline
+3. L'utilisateur choisit la station d'arrivée parmi celles qui ont une place libre ; la destination prévue est présélectionnée.\newline
+4. Le système affiche le montant de la caution à rembourser.\newline
+5. L'utilisateur rend le vélo et la carte ; le système clôture la location et rembourse la caution.}
+\lignecu{Scénario alternatif}{4a. Dépassement de la durée prévue : le retard est mesuré et affiché ; aucune retenue n'est appliquée tant que la règle n'est pas définie.}
+\lignecu{Exceptions}{1a. Carte inconnue ou déjà restituée : refusée.\newline
+3a. Station pleine : elle ne peut pas être choisie.}
+\end{descriptioncu}
+
+\section{Maquettes}
+\fig{maquettes/16-occ-informations.png}{Maquette des informations de l'utilisateur occasionnel}{fig:maq-occ-infos}
+\fig{maquettes/17-occ-paiement.png}{Maquette du paiement}{fig:maq-occ-paiement}
+\fig{maquettes/18-occ-carte.png}{Maquette de la carte délivrée}{fig:maq-occ-carte}
+\fig{maquettes/19-occ-restitution.png}{Maquette de la restitution occasionnelle}{fig:maq-occ-rest}
+
+\section{Conception}
+\subsection{Diagramme de classes}
+\fig[0.95\linewidth]{uml/classes-sprint4.png}{Diagramme de classes du sprint 4}{fig:classes-s4}
+
+\subsection{Diagrammes de séquence}
+\subsubsection{Diagramme de séquence « Louer un vélo (occasionnel) »}
+\fig[0.85\linewidth]{uml/seq-louer-occasionnel.png}{Diagramme de séquence « Louer un vélo (occasionnel) »}{fig:seq-louer-occ}
+\subsubsection{Diagramme de séquence « Restituer un vélo (occasionnel) »}
+\fig[0.9\linewidth]{uml/seq-restituer-occasionnel.png}{Diagramme de séquence « Restituer un vélo (occasionnel) »}{fig:seq-rest-occ}
+
+\section{Réalisation}
+\subsection{Parcours de location}
+Le parcours comporte quatre étapes : informations, paiement, carte délivrée et choix du vélo. Le menu ne propose
+qu'une entrée « Louer un vélo » qui ouvre l'étape en cours : une étape ne peut pas être sautée.
+\fig{ecrans/26-occ-informations.png}{Interface des informations de l'utilisateur occasionnel}{fig:ecr-occ-infos}
+
+Les tarifs et la caution n'étant pas fixés par CycloSfaxcity (H11), l'écran de paiement affiche « — TND » et
+précise qu'aucun montant n'est encaissé pour le moment.
+\fig{ecrans/27-occ-paiement.png}{Interface de paiement}{fig:ecr-occ-paiement}
+
+La carte de courte durée est dessinée comme un objet réel, avec son numéro et sa date de validité.
+\fig{ecrans/28-occ-carte.png}{Interface de la carte délivrée}{fig:ecr-occ-carte}
+\fig{ecrans/29-occ-velo.png}{Interface du choix d'un vélo}{fig:ecr-occ-velo}
+\fig{ecrans/30-occ-bon-trajet.png}{Interface de la location en cours}{fig:ecr-occ-trajet}
+
+\subsection{Parcours de restitution}
+La restitution suit trois étapes : numéro de carte, station d'arrivée, puis remboursement.
+\fig{ecrans/31-occ-retour-carte.png}{Interface de saisie du numéro de carte}{fig:ecr-occ-ret1}
+\fig{ecrans/32-occ-retour-station.png}{Interface du choix de la station d'arrivée}{fig:ecr-occ-ret2}
+\fig{ecrans/33-occ-retour-remboursement.png}{Interface de vérification et de remboursement}{fig:ecr-occ-ret3}
+\fig{ecrans/34-occ-retour-termine.png}{Interface de fin de restitution}{fig:ecr-occ-ret4}
+
+\subsection{Outils des tableaux}
+Les tableaux du Responsable et du Technicien disposent d'une recherche insensible aux accents, de filtres,
+d'un tri, d'une pagination et d'un export CSV ouvrable directement dans un tableur réglé en français (séparateur
+« ; »). La figure \ref{fig:ecr-stations} en montre un exemple sur la liste des stations.
+
+\section{Test et validation}
+\begin{table}[H]\centering
+\caption{Tests du sprint 4}\label{tab:tests-s4}
+\small\begin{tabularx}{\linewidth}{|C{1.4cm}|Y|C{1.6cm}|}\hline
+\rowcolor{fondtab}\textbf{CU} & \textbf{Scénario testé} & \textbf{Résultat} \\ \hline
+CU6 & Parcours nominal sans compte : informations, montant « — TND » (H11), paiement, carte, vélo & \ok\ Réussi \\ \hline
+CU6 & Calcule les frais lorsque les tarifs sont configurés & \ok\ Réussi \\ \hline
+CU6 & Retour en arrière pour modifier la durée avant paiement & \ok\ Réussi \\ \hline
+CU6 & Exceptions : identité incomplète, destination sans place, paiement refusé, vélo indisponible & \ok\ Réussi \\ \hline
+CU7 & Carte et station d'arrivée, caution remboursée, dépassement mesuré (règle non définie) & \ok\ Réussi \\ \hline
+CU7 & Retenue appliquée lorsqu'une règle de dépassement est configurée & \ok\ Réussi \\ \hline
+CU7 & Exception : carte inconnue & \ok\ Réussi \\ \hline
+\end{tabularx}
+\end{table}
+
+\sectionsansnumero{Conclusion}
+Ce sprint a livré le parcours complet de l'utilisateur occasionnel, du paiement au remboursement de la caution,
+ainsi que les outils des tableaux. Le dernier sprint traite la redistribution des vélos.

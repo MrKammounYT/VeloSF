@@ -1,0 +1,721 @@
+' Diagrammes UML du rapport VéloSf.
+' Génération : java -jar plantuml.jar -tpng -charset UTF-8 diagrammes.puml
+' Chaque bloc @startuml <nom> produit <nom>.png.
+
+' ============================================================ Architecture
+@startuml architecture-deploiement
+!include style.iuml
+skinparam linetype ortho
+node "Poste client" as client {
+  artifact "Navigateur web\n(ordinateur ou téléphone)" as nav
+  component "Interface React\n(SPA compilée par Vite)" as spa
+}
+node "Serveur d'application\nNode.js 20+" as srv {
+  component "API REST Express\n/api/*" as api
+  component "Sessions\nexpress-session + cookie" as sess
+  component "Validation Zod\nRègles métier (H1 à H15)" as regles
+}
+database "SQLite\nvelosf.db" as db
+nav -- spa
+spa --> api : HTTP/JSON
+api -- sess
+api -- regles
+api --> db : SQL (better-sqlite3)\ntransactions
+@enduml
+
+@startuml architecture-logique
+!include style.iuml
+left to right direction
+package "client/ (React + TypeScript)" {
+  [App.tsx\nroutes + garde par profil] as app
+  [composants/\nCoquille, commun, Illustrations] as comp
+  [pages/\nun fichier par écran] as pages
+  [api.ts\nappels fetch typés] as apic
+}
+package "server/ (Express + TypeScript)" {
+  [routes/\nauth, flotte, maintenance,\nlocation, redistribution] as routes
+  [acces.ts\ncontrôle d'accès] as acces
+  [config/hypotheses.ts] as hyp
+  [services/paiement.ts] as pay
+  [db.ts\nschéma + transactions] as dbts
+}
+database "SQLite" as sqlite
+app --> pages
+pages --> comp
+pages --> apic
+apic --> routes : /api
+routes --> acces
+routes --> hyp
+routes --> pay
+routes --> dbts
+dbts --> sqlite
+@enduml
+
+' ============================================================ Sprint 1
+@startuml uc-sprint1
+!include style.iuml
+left to right direction
+actor "Responsable" as R
+actor "Abonné" as A
+actor "Technicien" as T
+rectangle "Sprint 1 – Socle, authentification et stations" {
+  usecase "S'authentifier" as AUTH
+  usecase "Se déconnecter" as OUT
+  usecase "Gérer les stations" as STA
+  usecase "Consulter la liste\ndes stations" as L
+  usecase "Créer une station" as C
+  usecase "Modifier une station" as M
+  usecase "Consulter le détail\net supprimer" as D
+}
+R --> STA
+R --> AUTH
+A --> AUTH
+T --> AUTH
+R --> OUT
+STA <|-- L
+STA <|-- C
+STA <|-- M
+STA <|-- D
+STA ..> AUTH : <<include>>
+@enduml
+
+@startuml classes-sprint1
+!include style.iuml
+abstract class Utilisateur {
+  - id : int
+  - profil : Profil
+  - identifiant : String
+  - codeSecretHash : String
+  - nom : String
+  - prenom : String
+  - essaisEchoues : int
+  - bloque : boolean
+  + authentifier(code : String) : boolean
+}
+class Responsable
+class Abonne {
+  - numeroCarte : String
+}
+class Technicien
+class Station {
+  - id : int
+  - nom : String
+  - adresse : String
+  - capacite : int
+  - nbVelos : int
+  - carteX : double
+  - carteY : double
+  + placesLibres() : int
+  + statut() : StatutStation
+}
+enum StatutStation {
+  VIDE
+  EQUILIBREE
+  PLEINE
+}
+Utilisateur <|-- Responsable
+Utilisateur <|-- Abonne
+Utilisateur <|-- Technicien
+Responsable "1" -- "0..*" Station : gère >
+Station ..> StatutStation
+@enduml
+
+@startuml seq-authentification
+!include style.iuml
+actor "Utilisateur" as U
+boundary "Écran 01\nConnexion" as UI
+control "API\n/auth/connexion" as API
+database "Base" as DB
+U -> UI : choisit son profil, saisit\nidentifiant et code secret
+UI -> API : POST /api/auth/connexion
+API -> DB : chercher l'utilisateur (profil, identifiant)
+DB --> API : compte
+alt compte bloqué (H5)
+  API --> UI : 423 « Compte bloqué »
+else code incorrect
+  API -> DB : essais_echoues + 1 (blocage au 5e essai)
+  API --> UI : 401 « Code incorrect, il vous reste n essais »
+  UI --> U : message d'erreur
+else code correct
+  API -> DB : essais_echoues = 0
+  API -> API : ouvrir la session (cookie)
+  API --> UI : 200 utilisateur
+  UI --> U : page d'accueil du profil\n(menu filtré)
+end
+@enduml
+
+@startuml seq-creer-station
+!include style.iuml
+actor "Responsable" as R
+boundary "Écran 03\nFormulaire station" as UI
+control "API\n/stations" as API
+database "Base" as DB
+R -> UI : saisit nom, adresse, capacité\net place la station sur la carte
+R -> UI : Enregistrer
+UI -> API : POST /api/stations
+API -> API : valider (Zod) : champs obligatoires,\ncapacité > 0
+alt données invalides
+  API --> UI : 400 + champ en erreur
+  UI --> R : message sous le champ
+else données valides
+  API -> DB : INSERT station
+  DB --> API : id
+  API --> UI : 201
+  UI --> R : retour à la liste,\nstation ajoutée
+end
+@enduml
+
+' ============================================================ Sprint 2
+@startuml uc-sprint2
+!include style.iuml
+left to right direction
+actor "Responsable" as R
+actor "Technicien" as T
+rectangle "Sprint 2 – Parc et maintenance" {
+  usecase "Gérer les fournisseurs" as F
+  usecase "Acheter un vélo" as A
+  usecase "Consulter les réclamations" as CR
+  usecase "Planifier une réparation" as P
+  usecase "Marquer une réparation faite" as RF
+  usecase "Contrôler les vélos\n(contrôle quotidien)" as C
+  usecase "Enregistrer une réclamation" as E
+  usecase "Annuler un contrôle OK" as AN
+  usecase "S'authentifier" as AUTH
+}
+R --> F
+R --> A
+R --> CR
+R --> P
+T --> C
+T --> E
+A ..> F : <<include>>
+P ..> CR : <<include>>
+RF ..> CR : <<extend>>
+AN ..> C : <<extend>>
+E ..> C : <<extend>>
+F ..> AUTH : <<include>>
+C ..> AUTH : <<include>>
+@enduml
+
+@startuml classes-sprint2
+!include style.iuml
+class Fournisseur {
+  - id : int
+  - nom : String
+  - adresse : String
+  - telephone : String
+  - email : String
+}
+class Velo {
+  - id : int
+  - numeroSerie : String
+  - couleur : String
+  - type : TypeVelo
+  - etat : EtatVelo
+  - dateAchat : Date
+}
+class Station {
+  - id : int
+  - nom : String
+  - capacite : int
+  - nbVelos : int
+}
+class Controle {
+  - dateControle : Date
+  - resultat : ResultatControle
+}
+class Reclamation {
+  - id : int
+  - diagnostic : String
+  - dateReclamation : Date
+  - statut : StatutReclamation
+  - origine : String
+}
+class Reparation {
+  - id : int
+  - datePrevue : Date
+}
+class Technicien
+enum TypeVelo {
+  VILLE
+  VTT
+  ELECTRIQUE
+}
+enum EtatVelo {
+  DISPONIBLE
+  LOUE
+  EN_REPARATION
+  EN_CAMION
+}
+enum StatutReclamation {
+  A_PLANIFIER
+  PLANIFIEE
+  TRAITEE
+}
+Fournisseur "1" -- "0..*" Velo : fournit >
+Station "0..1" o-- "0..*" Velo : contient >
+Velo "1" -- "0..*" Controle
+Technicien "1" -- "0..*" Controle : effectue >
+Velo "1" -- "0..*" Reclamation : concerne <
+Technicien "0..1" -- "0..*" Reclamation : dépose >
+Reclamation "1" -- "0..1" Reparation : donne lieu à >
+Reparation "0..*" -- "1" Technicien : réalisée par >
+Velo ..> TypeVelo
+Velo ..> EtatVelo
+Reclamation ..> StatutReclamation
+@enduml
+
+@startuml seq-acheter-velo
+!include style.iuml
+actor "Responsable" as R
+boundary "Écran 06\nAchat de vélos" as UI
+control "API\n/velos" as API
+database "Base" as DB
+R -> UI : saisit n° de série, fournisseur,\ntype, couleur, station
+R -> UI : Enregistrer l'achat
+UI -> API : POST /api/velos
+API -> DB : n° de série déjà utilisé ?
+alt série existante
+  API --> UI : 409 « numéro de série déjà utilisé »
+else station pleine
+  API --> UI : 409 « station pleine »
+else achat valide
+  group transaction
+    API -> DB : INSERT velo (état disponible)
+    API -> DB : recalculer nb_velos de la station
+  end
+  API --> UI : 201
+  UI --> R : vélo en tête des derniers achats,\ncompteurs mis à jour
+end
+@enduml
+
+@startuml seq-reclamation
+!include style.iuml
+actor "Technicien" as T
+boundary "Écran 20 / 21\nContrôle et réclamation" as UI
+control "API\n/reclamations" as API
+database "Base" as DB
+T -> UI : « Signaler » sur un vélo
+UI --> T : dialogue « Nouvelle réclamation »\n(technicien et date remplis)
+T -> UI : saisit le diagnostic, Envoyer
+UI -> API : POST /api/reclamations
+alt diagnostic vide
+  API --> UI : 400 « diagnostic obligatoire »
+else vélo déjà sous réclamation ouverte
+  API --> UI : 409 « déjà une réclamation ouverte »
+else valide
+  group transaction
+    API -> DB : INSERT reclamation (à planifier)
+    API -> DB : contrôle du jour = anomalie
+  end
+  API --> UI : 201
+  UI --> T : réclamation ajoutée à « Mes réclamations »
+end
+@enduml
+
+@startuml seq-planifier
+!include style.iuml
+actor "Responsable" as R
+boundary "Écran 08\nPlanification" as UI
+control "API\n/reparations" as API
+database "Base" as DB
+R -> UI : Planifier (ou clic sur une case du calendrier)
+UI --> R : dialogue : réclamation, date, technicien
+R -> UI : valide
+UI -> API : POST /api/reparations
+alt date passée
+  API --> UI : 400 « date dans le passé »
+else technicien déjà occupé ce jour (H6)
+  API --> UI : 409 « technicien déjà occupé »
+else valide
+  group transaction
+    API -> DB : INSERT/UPDATE reparation
+    API -> DB : réclamation = planifiée
+    API -> DB : vélo = en réparation
+  end
+  API --> UI : 201
+  UI --> R : réparation visible au calendrier
+end
+@enduml
+
+' ============================================================ Sprint 3
+@startuml uc-sprint3
+!include style.iuml
+left to right direction
+actor "Abonné" as A
+actor "Responsable" as R
+rectangle "Sprint 3 – Location par abonnement et équilibre" {
+  usecase "Louer un vélo" as L
+  usecase "Choisir une station\net un vélo disponible" as CH
+  usecase "Signaler un vélo défectueux" as S
+  usecase "Restituer un vélo" as RS
+  usecase "Indiquer l'état du vélo" as ET
+  usecase "Consulter l'équilibre\ndes stations" as EQ
+  usecase "Consulter les mouvements\nde location" as MV
+  usecase "S'authentifier" as AUTH
+}
+A --> L
+A --> S
+A --> RS
+R --> EQ
+R --> MV
+L ..> CH : <<include>>
+RS ..> ET : <<include>>
+L ..> AUTH : <<include>>
+EQ ..> AUTH : <<include>>
+@enduml
+
+@startuml classes-sprint3
+!include style.iuml
+class Abonne {
+  - numeroCarte : String
+  - nom : String
+  - prenom : String
+}
+class Location {
+  - id : int
+  - debut : DateTime
+  - fin : DateTime
+  - statut : StatutLocation
+  + cloturer(stationArrivee : Station)
+}
+class Velo {
+  - numeroSerie : String
+  - type : TypeVelo
+  - couleur : String
+  - etat : EtatVelo
+}
+class Station {
+  - nom : String
+  - capacite : int
+  - nbVelos : int
+  + placesLibres() : int
+  + statut() : StatutStation
+}
+class Reclamation {
+  - diagnostic : String
+  - origine : String
+}
+enum StatutLocation {
+  EN_COURS
+  TERMINEE
+}
+Abonne "0..1" -- "0..*" Location : effectue >
+Location "0..*" -- "1" Velo : porte sur >
+Location "0..*" -- "1" Station : départ >
+Location "0..*" -- "0..1" Station : arrivée >
+Velo "0..*" --o "0..1" Station
+Abonne "0..1" -- "0..*" Reclamation : signale >
+Reclamation "0..*" -- "1" Velo
+Location ..> StatutLocation
+@enduml
+
+@startuml seq-louer-abonne
+!include style.iuml
+actor "Abonné" as A
+boundary "Écran 13 / 14\nLouer un vélo" as UI
+control "API\n/abonne/locations" as API
+database "Base" as DB
+A -> UI : choisit la station de départ
+UI -> API : GET /api/location/velos?station_id
+API -> DB : vélos disponibles sans réclamation ouverte
+API --> UI : liste
+A -> UI : « Choisir ce vélo »
+UI -> API : POST /api/abonne/locations
+alt location déjà en cours (H9)
+  API --> UI : 409 « déjà une location en cours »
+else vélo plus disponible
+  API --> UI : 409 « vélo indisponible »
+else valide
+  group transaction
+    API -> DB : INSERT location (en cours)
+    API -> DB : vélo = loué, retiré de la station
+    API -> DB : recalculer nb_velos
+  end
+  API --> UI : 201
+  UI --> A : étape 2 « Location en cours »
+end
+@enduml
+
+@startuml seq-restituer-abonne
+!include style.iuml
+actor "Abonné" as A
+boundary "Écran 15\nRestitution" as UI
+control "API\n/abonne/restitution" as API
+database "Base" as DB
+A -> UI : choisit une station avec place libre,\nindique l'état du vélo
+A -> UI : Valider la restitution
+UI -> API : POST /api/abonne/restitution
+alt station pleine
+  API --> UI : 409 « aucune place libre »
+else valide
+  group transaction
+    API -> DB : location = terminée (fin, station d'arrivée)
+    API -> DB : vélo = disponible dans la station d'arrivée
+    API -> DB : recalculer nb_velos
+    opt vélo en mauvais état (H8)
+      API -> DB : INSERT reclamation (origine abonné)
+    end
+  end
+  API --> UI : 200
+  UI --> A : « Vélo restitué »
+end
+@enduml
+
+' ============================================================ Sprint 4
+@startuml uc-sprint4
+!include style.iuml
+left to right direction
+actor "Utilisateur\noccasionnel" as O
+actor "Responsable" as R
+actor "Technicien" as T
+rectangle "Sprint 4 – Location occasionnelle et outils des tableaux" {
+  usecase "Louer un vélo\nsans abonnement" as L
+  usecase "Donner identité,\ndestination et durée" as I
+  usecase "Payer frais et caution" as P
+  usecase "Recevoir la carte\ncourte durée" as C
+  usecase "Choisir un vélo" as V
+  usecase "Rendre le vélo et la carte" as RS
+  usecase "Récupérer la caution" as CA
+  usecase "Rechercher, filtrer,\npaginer, exporter (CSV)" as OUT
+}
+O --> L
+O --> RS
+R --> OUT
+T --> OUT
+L ..> I : <<include>>
+L ..> P : <<include>>
+L ..> C : <<include>>
+L ..> V : <<include>>
+RS ..> CA : <<include>>
+@enduml
+
+@startuml classes-sprint4
+!include style.iuml
+class UtilisateurOccasionnel {
+  - id : int
+  - nom : String
+  - prenom : String
+  - pieceIdentite : String
+}
+class Paiement {
+  - mode : ModePaiement
+  - frais : decimal
+  - caution : decimal
+  - dureePrevueMin : int
+  - datePaiement : DateTime
+}
+class CarteTemporaire {
+  - numero : String
+  - valideJusquA : DateTime
+  - restituee : boolean
+}
+class Location {
+  - debut : DateTime
+  - dureePrevueMin : int
+  - fin : DateTime
+  - frais : decimal
+  - caution : decimal
+  - cautionRemboursee : boolean
+  - depassementMin : int
+}
+class Station
+class Velo
+enum ModePaiement {
+  CARTE_BANCAIRE
+  ESPECES
+}
+UtilisateurOccasionnel "1" -- "0..*" Paiement : effectue >
+Paiement "1" -- "1" CarteTemporaire : délivre >
+UtilisateurOccasionnel "1" -- "0..*" CarteTemporaire : reçoit >
+Location "0..1" -- "1" CarteTemporaire : utilise >
+Location "0..*" -- "1" Velo
+Location "0..*" -- "1" Station : destination >
+Paiement "0..*" -- "1" Station : destination >
+Paiement ..> ModePaiement
+@enduml
+
+@startuml seq-louer-occasionnel
+!include style.iuml
+actor "Utilisateur\noccasionnel" as O
+boundary "Écrans 16 à 18\nParcours guidé" as UI
+control "API\n/occ/*" as API
+database "Base" as DB
+O -> UI : identité, destination, durée
+UI -> API : POST /api/occ/informations
+alt destination sans place (H)
+  API --> UI : 400 « aucune place libre »
+else valide
+  API --> UI : 200 (brouillon en session)
+  UI -> API : GET /api/occ/devis
+  API --> UI : frais, caution, total\n(« — TND » si tarifs non définis, H11)
+  O -> UI : choisit le mode, valide le paiement
+  UI -> API : POST /api/occ/paiement
+  group transaction
+    API -> DB : INSERT occasionnel, paiement
+    API -> DB : INSERT carte_temporaire (T-xxxxxx)
+  end
+  API --> UI : carte délivrée
+  O -> UI : choisit un vélo
+  UI -> API : POST /api/occ/location
+  API -> DB : INSERT location, vélo = loué
+  API --> UI : 201
+  UI --> O : « Bon trajet »
+end
+@enduml
+
+@startuml seq-restituer-occasionnel
+!include style.iuml
+actor "Utilisateur\noccasionnel" as O
+boundary "Écran 19\nRestitution guidée" as UI
+control "API\n/occ/restitution" as API
+database "Base" as DB
+O -> UI : n° de carte
+UI -> API : GET /api/occ/restitution/:numero
+alt carte inconnue ou déjà restituée
+  API --> UI : 404 / 409
+else carte valide
+  API --> UI : vélo, départ, durée prévue,\ncaution, retard
+  O -> UI : choisit la station d'arrivée
+  O -> UI : Rendre le vélo et la carte
+  UI -> API : POST /api/occ/restitution
+  group transaction
+    API -> DB : location terminée (retard mesuré)
+    API -> DB : carte restituée, caution remboursée
+    API -> DB : vélo disponible, nb_velos recalculé
+  end
+  API --> UI : montant remboursé
+  UI --> O : « Vélo et carte rendus »
+end
+@enduml
+
+' ============================================================ Sprint 5
+@startuml uc-sprint5
+!include style.iuml
+left to right direction
+actor "Responsable" as R
+actor "Technicien" as T
+rectangle "Sprint 5 – Redistribution" {
+  usecase "Préparer un itinéraire" as I
+  usecase "Proposer les étapes\n(plus pleine → plus vide)" as P
+  usecase "Donner un ordre de mission" as O
+  usecase "Enregistrer en brouillon" as B
+  usecase "Consulter sa mission" as M
+  usecase "Marquer une étape faite" as E
+  usecase "Signaler une étape\nnon réalisable" as N
+  usecase "Clôturer la mission" as C
+  usecase "S'authentifier" as AUTH
+}
+R --> I
+R --> O
+T --> M
+T --> E
+T --> C
+I ..> P : <<include>>
+B ..> O : <<extend>>
+N ..> E : <<extend>>
+O ..> I : <<include>>
+I ..> AUTH : <<include>>
+M ..> AUTH : <<include>>
+@enduml
+
+@startuml classes-sprint5
+!include style.iuml
+class Itineraire {
+  - id : int
+  - dateCreation : DateTime
+}
+class EtapeItineraire {
+  - ordre : int
+  - type : TypeEtape
+  - nbVelos : int
+}
+class OrdreMission {
+  - id : int
+  - dateHeure : DateTime
+  - consignes : String
+  - statut : StatutMission
+  - commentaireCloture : String
+  + envoyer()
+  + cloturer()
+}
+class ExecutionEtape {
+  - fait : boolean
+  - nbVelosReel : int
+  - nonRealisable : boolean
+  - commentaire : String
+}
+class Camion {
+  - nom : String
+  - capacite : int
+}
+class Station
+class Technicien
+class Responsable
+enum TypeEtape {
+  PRISE
+  DEPOT
+  COLLECTE
+}
+enum StatutMission {
+  BROUILLON
+  ENVOYE
+  EN_COURS
+  TERMINE
+}
+Responsable "1" -- "0..*" Itineraire : prépare >
+Itineraire "1" *-- "1..*" EtapeItineraire
+EtapeItineraire "0..*" -- "0..1" Station : a lieu à >
+Responsable "1" -- "0..*" OrdreMission : donne >
+OrdreMission "0..*" -- "1" Itineraire : suit >
+OrdreMission "0..*" -- "1" Technicien : confiée à >
+OrdreMission "0..*" -- "1" Camion : utilise >
+OrdreMission "1" *-- "0..*" ExecutionEtape
+ExecutionEtape "0..*" -- "1" EtapeItineraire : concerne >
+EtapeItineraire ..> TypeEtape
+OrdreMission ..> StatutMission
+@enduml
+
+@startuml seq-ordre-mission
+!include style.iuml
+actor "Responsable" as R
+boundary "Écran 11\nOrdres de mission" as UI
+control "API\n/ordres" as API
+database "Base" as DB
+R -> UI : « Donner un ordre »
+UI --> R : dialogue : technicien, itinéraire,\ncamion, date et heure, consignes
+R -> UI : Envoyer l'ordre
+UI -> API : POST /api/ordres (envoyer = vrai)
+alt technicien ou camion déjà affecté ce jour (H12)
+  API --> UI : 409 « déjà affecté »
+else capacité du camion insuffisante
+  API --> UI : 400 « capacité dépassée »
+else valide
+  API -> DB : INSERT ordre_mission (statut envoyé)
+  API --> UI : 201
+  UI --> R : ordre listé, visible dans\n« Ma mission » du technicien
+end
+@enduml
+
+@startuml seq-executer-etape
+!include style.iuml
+actor "Technicien" as T
+boundary "Écran 22\nMa mission" as UI
+control "API\n/tech/mission" as API
+database "Base" as DB
+T -> UI : « Marquer l'étape faite »\n(nombre réel de vélos)
+UI -> API : POST /api/tech/mission/etape
+group transaction
+  alt prise
+    API -> DB : vélos : station → camion
+  else dépôt
+    API -> DB : vélos : camion → station
+  else collecte
+    API -> DB : vélos en panne → camion
+  end
+  API -> DB : recalculer nb_velos des stations
+  API -> DB : INSERT execution_etape ; ordre = en cours
+end
+API --> UI : étape suivante
+UI --> T : progression de la mission
+@enduml

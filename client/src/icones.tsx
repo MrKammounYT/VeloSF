@@ -36,6 +36,7 @@ const TRACES: Record<string, ReactNode> = {
   haut: <path d="M6 15l6-6 6 6" />,
   croix: <path d="M6 6l12 12M18 6L6 18" />,
   valide: <path d="M5 12l5 5 9-10" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   ajouter: <path d="M12 5v14M5 12h14" />,
 };
 

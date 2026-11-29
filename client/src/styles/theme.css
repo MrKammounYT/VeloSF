@@ -264,13 +264,123 @@ td.vide { color: var(--muted); }
 .cx-alt b { font-weight: 500; }
 .cx-alt > svg { color: var(--accent); }
 
-/* ---------- Petits écrans */
+/* ---------- Illustrations (vélos et stations dessinés d'après les données) */
+.velo-ill { display: block; flex: none; }
+.velo-ill.s { display: inline-block; vertical-align: middle; margin: -6px 12px -6px 0; }
+.velo-ill.s + .nm { font-family: var(--mono); font-size: 13px; }
+.velo-scene { display: flex; justify-content: center; align-items: center; padding: 16px 12px 8px; border-radius: 10px;
+  background: linear-gradient(180deg, var(--tile) 0%, var(--tile) 78%, var(--raised) 78%, var(--raised) 100%); }
+.velo-scene .velo-ill { max-width: 100%; height: auto; }
+.station-ill { display: block; width: 100%; max-height: 72px; }
+.tc .im .station-ill { max-height: 60px; }
+
+/* ---------- Responsive : tablette et téléphone */
+.tb-menu, .sb-fermer, .sb-voile { display: none; }
+.app { min-height: 100vh; min-height: 100dvh; }
+.sb { min-height: 0; }
+
+/* Tablette : grilles à deux colonnes réduites */
+@media (max-width: 1180px) {
+  .g21, .g12 { grid-template-columns: minmax(0, 1fr); }
+  .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Téléphone et petite tablette : menu latéral en tiroir */
 @media (max-width: 900px) {
-  .app { grid-template-columns: 1fr; }
-  .sb { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
-  .mn { padding: 24px 16px; }
-  .tb { padding: 0 16px; }
-  .g2, .g3, .g4, .g21, .g12 { grid-template-columns: 1fr; }
+  .app { display: block; }
+  .sb { position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); height: 100vh; height: 100dvh; z-index: 60;
+    transform: translateX(-100%); transition: transform 260ms var(--ease); box-shadow: none; overflow-y: auto; }
+  .sb.ouvert { transform: none; box-shadow: 0 8px 24px rgba(31, 27, 22, .18); }
+  .sb-voile { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(31, 27, 22, .32); animation: fondu var(--t-entree) var(--ease); }
+  .sb-fermer { display: flex; margin-left: auto; width: 36px; height: 36px; border: 0; background: none; border-radius: 8px;
+    align-items: center; justify-content: center; color: var(--text2); }
+  .sb-fermer:hover { background: var(--raised); }
+  .nav { height: 44px; }                       /* cibles tactiles */
+  .tb-menu { display: flex; flex: none; width: 40px; height: 40px; }
+  .tb { padding: 0 12px; gap: 8px; height: 56px; }
+  .crumb { min-width: 0; flex: 1; }
+  .crumb-profil, .crumb-sep { display: none; }
+  .crumb b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
+  .tb > .sp { display: none; }
+  .sr { width: auto; flex: 0 1 180px; min-width: 0; height: 40px; }
+  .tbb { width: 40px; height: 40px; flex: none; }
+
+  .mn { padding: 20px 16px 32px; gap: 16px; }
+  .hd { flex-direction: column; align-items: stretch; gap: 12px; }
+  .hd > .sp { display: none; }
   .hd h1 { font-size: 24px; }
-  .cx-hero h1 { font-size: 36px; }
+  .hd .btns { gap: 8px; }
+  .hd .btns .btn { flex: 1 1 auto; }
+  .dt { display: none; }
+
+  .g2, .g3, .g4, .g21, .g12 { grid-template-columns: minmax(0, 1fr); }
+  .g2 > *, .g3 > *, .g4 > *, .g21 > *, .g12 > *, .col > * { min-width: 0; }
+  .row { flex-wrap: wrap; row-gap: 8px; }
+  .flt select, .in select { min-width: 0; text-overflow: ellipsis; }
+  .g3:has(> .stat), .g4:has(> .stat) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat { padding: 14px 16px; }
+  .stat-v { font-size: 24px; }
+  .card { padding: 16px; gap: 14px; border-radius: 12px; }
+
+  /* Tableaux : défilement horizontal plutôt que colonnes écrasées */
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+  th, td { white-space: nowrap; }
+  td { padding: 12px 10px; }
+  .cal td { min-width: 76px; }
+  td .bar { min-width: 110px; }
+
+  .tbar { gap: 8px; }
+  .sr2 { width: 100%; height: 40px; }
+  .flt { flex: 1 1 140px; height: 40px; }
+  .flt select { flex: 1; min-width: 0; }
+  .exp { margin-left: 0; height: 40px; flex: 1 1 140px; }
+  .pgf { flex-wrap: wrap; gap: 8px; }
+  .pg { flex-wrap: wrap; }
+  .pg button { width: 36px; height: 36px; }
+
+  .btn { height: 44px; }
+  .btn.sm { height: 36px; }
+  .btns > .btn { flex: 1 1 auto; }
+  .in { height: 44px; }
+  /* 16 px évite le zoom automatique d'iOS sur les champs */
+  .in input, .in select, textarea { font-size: 16px !important; }
+
+  .parcours { padding: 12px; gap: 6px; }
+  .parcours li { gap: 6px; font-size: 13px; }
+  .parcours li:not(.on) { flex: 0 0 auto; }
+  .parcours li:not(:last-child)::after { min-width: 8px; }
+  .parcours li.on:not(:last-child)::after { flex: 1; }
+
+  .choix-stations { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .recap > div { flex-wrap: wrap; }
+  .sw.carte-objet { max-width: none; padding: 20px; }
+  .co-num { font-size: 22px; }
+
+  .voile { align-items: flex-end; }
+  .dialogue { width: 100%; max-height: 92dvh; border-radius: 16px 16px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
+  .dialogue .btns > .btn { flex: 1 1 auto; }
+  .menu-liste { min-width: 200px; }
+
+  .alerte { font-size: 14px; }
+}
+
+/* Petit téléphone */
+@media (max-width: 420px) {
+  .sr { display: none; }
+  .g3:has(> .stat), .g4:has(> .stat) { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-v { font-size: 22px; }
+  .stat-l { font-size: 12px; }
+  .acts { gap: 12px; }
+}
+
+/* Écran de connexion */
+@media (max-width: 900px) {
+  .cx { grid-template-columns: 1fr; padding: 12px; gap: 12px; min-height: 100dvh; }
+  .cx-hero { padding: 28px 20px; gap: 12px; }
+  .cx-hero h1 { font-size: 30px; }
+  .cx-hero p { font-size: 15px; }
+  .cx-side { padding: 0; }
+  .cx-card { padding: 20px; max-width: none; gap: 16px; border-radius: 16px; }
+  .cx-card .in, .cx-card .btn.p { height: 48px; }
+  .seg button { height: 40px; }
 }

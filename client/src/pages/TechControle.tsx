@@ -2,8 +2,9 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import {
-  Alerte, Dialogue, EnTete, Filtre, Pagination, PlusActions, Recherche, Teinte, jjmmaaaa, norm, useDonnees, usePagination,
+  Alerte, Dialogue, EnTete, Filtre, Pagination, PlusActions, Recherche, jjmmaaaa, norm, useDonnees, usePagination,
 } from '../composants/commun';
+import { VeloIllustration } from '../composants/Illustrations';
 
 interface VeloControle {
   id: number; numero_serie: string; type: string; couleur: string; etat: string; station_id: number; station: string;
@@ -75,7 +76,7 @@ export function TechControle() {
           <tbody>
             {pag.visibles.map((v) => (
               <tr key={v.id}>
-                <td><Teinte couleur={v.couleur} /><span className="nm">{v.numero_serie}</span> <span className="mut">· {v.type}</span></td>
+                <td><VeloIllustration type={v.type} couleur={v.couleur} taille="s" /><span className="nm">{v.numero_serie}</span> <span className="mut">· {v.type}</span></td>
                 <td>{v.station}</td>
                 <td>
                   {v.resultat === 'anomalie' ? <span className="chip bad">Anomalie signalée</span>

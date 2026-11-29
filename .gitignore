@@ -1,4 +1,41 @@
+# Dépendances et compilation de l'application
 node_modules/
 client/dist/
+coverage/
+
+# Base SQLite locale (recréée par `npm run seed`)
 database/velosf.db*
+
+# Variables d'environnement
+.env
+.env.*
+
+# Journaux
+*.log
+npm-debug.log*
+
+# Fichiers produits par la compilation LaTeX du rapport (le PDF final, rapport/main.pdf, est conservé)
+rapport/*.aux
+rapport/*.toc
+rapport/*.lof
+rapport/*.lot
+rapport/*.out
+rapport/*.fls
+rapport/*.fdb_latexmk
+rapport/*.synctex.gz
+rapport/*.bbl
+rapport/*.blg
+
+# Rapports d'autres étudiants, utilisés seulement comme modèles de mise en page
+rapport/Pfefinal.pdf
+rapport/rapport PFE menyar.pdf
+
+# Système et éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Outils locaux
 .gstack/

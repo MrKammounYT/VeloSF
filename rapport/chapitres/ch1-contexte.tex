@@ -1,0 +1,80 @@
+\chapter{Contexte général}
+
+\sectionsansnumero{Introduction}
+Ce premier chapitre situe le projet : le cadre pédagogique dans lequel il a été réalisé, le cas d'étude de la
+société CycloSfaxcity, l'analyse de l'existant et les objectifs de la solution que nous proposons.
+
+\section{Cadre du projet}
+\subsection{Le projet d'intégration}
+Le projet d'intégration est réalisé en troisième année de la Licence appliquée en Technologies de
+l'Informatique, spécialité Développement des Systèmes d'Information, à l'Institut Supérieur des Études
+Technologiques de Sfax. Il a pour but de mobiliser dans un même travail les compétences acquises dans plusieurs
+modules : la conception orientée objet et la modélisation UML, les bases de données, le développement web et
+la gestion de projet agile.
+
+Le projet est rattaché au module \module. Il est mené en équipe de cinq étudiants, sur un semestre, à partir
+d'un cas d'étude fourni par l'encadrant.
+
+\subsection{Le cas d'étude : CycloSfaxcity}
+CycloSfaxcity est une société (fictive) qui exploite à Sfax un système de location de vélos en libre-service
+appelé VéloSf. Le cas d'étude décrit quatre activités :
+\begin{itemize}
+  \item \textbf{la gestion du parc} : les stations ont une adresse, une capacité et un nombre de vélos ; le
+        responsable achète des vélos auprès de fournisseurs (couleur, type, numéro de série) ; les techniciens
+        contrôlent chaque jour les vélos et déposent des réclamations de réparation, que le responsable planifie ;
+  \item \textbf{la location} : les abonnés s'identifient avec une carte et un code secret, choisissent un vélo
+        disponible et le restituent dans une station proche de leur destination ; les utilisateurs occasionnels
+        donnent leur identité, leur station de destination et la durée, paient des frais et une caution,
+        reçoivent une carte de courte durée et récupèrent la caution au retour du vélo et de la carte ;
+  \item \textbf{la redistribution} : des techniciens prennent un camion et un itinéraire préparé à l'entrepôt,
+        déplacent des vélos des stations les plus pleines vers les plus vides et collectent les vélos en panne ;
+  \item \textbf{les itinéraires} : le responsable consulte les mouvements de location, prépare les itinéraires
+        et donne un ordre de mission à un technicien lorsque les stations sont déséquilibrées.
+\end{itemize}
+
+\section{Étude de l'existant}
+\subsection{Description de l'existant}
+Le cas d'étude ne décrit aucun outil informatique en place : les opérations reposent sur des échanges directs
+entre le responsable, les techniciens et les usagers. Le dossier fourni contenait une première modélisation
+(cas d'utilisation et maquettes d'écrans) que nous avons reprise et complétée.
+
+\subsection{Critique de l'existant}
+L'analyse du dossier initial a fait apparaître plusieurs limites :
+\begin{itemize}
+  \item \textbf{aucune vision en temps réel du parc} : le nombre de vélos par station n'est pas tenu à jour
+        automatiquement après chaque location, restitution, achat ou mission, ce qui rend le rééquilibrage
+        approximatif ;
+  \item \textbf{un suivi des pannes informel} : rien ne relie le contrôle quotidien, la réclamation et la
+        réparation planifiée, ni n'empêche de louer un vélo signalé défectueux ;
+  \item \textbf{des incohérences dans la documentation} : double numérotation des cas d'utilisation
+        (CU1 à CU11 et UC1 à UC8), deux cas fusionnés, des cas sans description détaillée, une « section 8 »
+        citée mais inexistante et aucun cas « S'authentifier » alors que la plupart des cas l'exigent ;
+  \item \textbf{des règles métier non définies} : tarifs, caution, retard de restitution, seuils d'une station
+        « vide » ou « pleine », nombre d'essais avant blocage d'un compte.
+\end{itemize}
+
+\section{Solution proposée}
+\subsection{Objectifs}
+Nous proposons une application web, nommée VéloSf comme le système de l'exploitant, qui poursuit les objectifs
+suivants :
+\begin{itemize}
+  \item offrir à chaque profil un espace dédié, accessible après authentification (sauf pour l'utilisateur
+        occasionnel, qui loue sans compte), avec un menu limité à ses propres écrans ;
+  \item tenir à jour, dans la même transaction que chaque opération, le nombre de vélos de chaque station ;
+  \item enchaîner le contrôle quotidien, la réclamation et la planification de la réparation ;
+  \item guider l'abonné et l'utilisateur occasionnel par des parcours en étapes qu'on ne peut pas sauter ;
+  \item aider le responsable à repérer les stations déséquilibrées, à préparer un itinéraire et à confier une
+        mission à un technicien ;
+  \item rester utilisable sur ordinateur comme sur téléphone.
+\end{itemize}
+
+\subsection{Choix de traitement des règles non définies}
+Plutôt que d'inventer des règles métier, nous avons regroupé chaque hypothèse dans un fichier de configuration
+unique du serveur (\texttt{config/hypotheses.ts}). Lorsqu'une valeur n'est pas fournie par le cas d'étude,
+comme le tarif horaire ou le montant de la caution, l'interface affiche « — TND » au lieu d'un montant inventé.
+Ces hypothèses (H1 à H15) sont détaillées au chapitre suivant.
+
+\sectionsansnumero{Conclusion}
+Ce chapitre a présenté le cadre du projet, le cas d'étude de CycloSfaxcity et les limites du dossier initial,
+puis les objectifs de la solution proposée. Le chapitre suivant précise les acteurs et les besoins, ainsi que
+la méthode de travail adoptée.

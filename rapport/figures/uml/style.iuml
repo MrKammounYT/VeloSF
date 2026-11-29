@@ -1,0 +1,46 @@
+' Style commun des diagrammes du rapport (bleu proche des exemples ISET)
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+hide empty members
+skinparam ArrowColor #1F4E79
+skinparam usecase {
+  BackgroundColor #EAF2FB
+  BorderColor #1F4E79
+}
+skinparam actor {
+  BorderColor #1F4E79
+  BackgroundColor #EAF2FB
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1F4E79
+  HeaderBackgroundColor #EAF2FB
+}
+skinparam sequence {
+  LifeLineBorderColor #1F4E79
+  ParticipantBorderColor #1F4E79
+  ParticipantBackgroundColor #EAF2FB
+  ActorBorderColor #1F4E79
+  ActorBackgroundColor #EAF2FB
+  BoxBorderColor #1F4E79
+  GroupBorderColor #7F9FBF
+}
+skinparam rectangle {
+  BorderColor #1F4E79
+}
+skinparam node {
+  BackgroundColor #F4F8FC
+  BorderColor #1F4E79
+}
+skinparam database {
+  BackgroundColor #EAF2FB
+  BorderColor #1F4E79
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #1F4E79
+}

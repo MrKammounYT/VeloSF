@@ -1,0 +1,107 @@
+\chapter{Architecture logicielle et environnement de développement}
+
+\sectionsansnumero{Introduction}
+Avant de développer les fonctionnalités, il faut fixer l'architecture de l'application et les outils de
+travail. Ce chapitre présente l'architecture physique et logique de VéloSf, le diagramme de classes global,
+puis l'environnement matériel et logiciel ainsi que les technologies retenues.
+
+\section{Architecture de l'application}
+\subsection{Architecture physique}
+VéloSf suit une architecture client-serveur à trois niveaux (figure \ref{fig:deploiement}) :
+\begin{itemize}
+  \item \textbf{le client} : une application monopage (SPA) écrite en React, exécutée dans le navigateur de
+        l'ordinateur ou du téléphone ;
+  \item \textbf{le serveur d'application} : une API REST écrite avec Express sur Node.js, qui applique le
+        contrôle d'accès, valide les données et porte les règles métier ;
+  \item \textbf{la base de données} : un fichier SQLite, manipulé en SQL par la bibliothèque better-sqlite3.
+\end{itemize}
+Le client et le serveur échangent en HTTP au format JSON ; la session de l'utilisateur est conservée dans un
+cookie. En production, le même serveur Express sert aussi l'interface compilée.
+
+\fig[0.82\linewidth]{uml/architecture-deploiement.png}{Diagramme de déploiement}{fig:deploiement}
+
+\subsection{Architecture logique}
+Le code est organisé en deux projets dans un même dépôt (figure \ref{fig:logique}) :
+\begin{itemize}
+  \item \texttt{client/} : les routes et le contrôle d'accès par profil (\texttt{App.tsx}), les composants
+        communs (menu latéral, barre du haut, tableaux, dialogues, illustrations), une page par écran et un
+        module d'appels à l'API ;
+  \item \texttt{server/} : une route par domaine (authentification, flotte, maintenance, location,
+        redistribution), le contrôle d'accès, le fichier des hypothèses, le service de paiement et l'accès à la
+        base.
+\end{itemize}
+
+\fig[\linewidth]{uml/architecture-logique.png}{Architecture logique de l'application}{fig:logique}
+
+\subsection{Cohérence des compteurs de vélos}
+Le nombre de vélos d'une station (\texttt{station.nb\_velos}) change lors d'un achat, d'une location, d'une
+restitution et de chaque étape de mission. Pour qu'il reste toujours exact, il est recalculé à partir des vélos
+rattachés, dans la même transaction SQL que l'opération qui déplace le vélo. La contrainte
+\texttt{CHECK (nb\_velos <= capacite)} de la base refuse en dernier recours tout dépassement de capacité.
+
+\section{Diagramme de classes global}
+La figure \ref{fig:classes-global} présente le diagramme de classes de l'application. La classe abstraite
+\emph{Utilisateur} se spécialise en Responsable, Abonné et Technicien ; l'utilisateur occasionnel, sans compte,
+est une classe à part. Une \emph{Location} concerne un seul vélo et soit un abonné, soit un utilisateur
+occasionnel ; un \emph{Ordre de mission} relie un itinéraire, un technicien et un camion.
+
+\begin{figure}[H]\centering
+  \includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{uml/classes-global.png}
+  \caption{Diagramme de classes global}\label{fig:classes-global}
+\end{figure}
+
+\section{Environnement de travail}
+\subsection{Environnement matériel}
+\begin{table}[H]\centering
+\caption{Caractéristiques de l'ordinateur de développement}\label{tab:materiel}
+\small\begin{tabularx}{0.8\linewidth}{|L{4.2cm}|Y|}\hline
+\rowcolor{fondtab}\textbf{Élément} & \textbf{Caractéristique} \\ \hline
+Ordinateur & Dell G15 5530 \\ \hline
+Processeur & Intel Core i7-13650HX (13\textsuperscript{e} génération) \\ \hline
+Mémoire vive & 16 Go \\ \hline
+Système d'exploitation & Windows 11 Famille \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Environnement logiciel}
+\begin{table}[H]\centering
+\caption{Outils de développement}\label{tab:outils}
+\small\begin{tabularx}{\linewidth}{|L{3.6cm}|Y|}\hline
+\rowcolor{fondtab}\textbf{Outil} & \textbf{Utilisation dans le projet} \\ \hline
+Visual Studio Code & Éditeur de code pour le client, le serveur et ce rapport \\ \hline
+Git et GitHub & Gestion des versions et partage du code entre les membres de l'équipe \\ \hline
+PlantUML & Diagrammes UML (cas d'utilisation, classes, séquences, déploiement) écrits sous forme de texte et versionnés avec le code \\ \hline
+Postman & Essai manuel des routes de l'API REST \\ \hline
+Google Chrome & Exécution de l'application, outils de développement et affichage « téléphone » \\ \hline
+npm & Installation des dépendances et lancement des scripts (développement, tests, compilation) \\ \hline
+\LaTeX{} & Rédaction de ce rapport \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Langages et technologies}
+\begin{table}[H]\centering
+\caption{Langages, frameworks et bibliothèques}\label{tab:techno}
+\small\begin{tabularx}{\linewidth}{|L{3.6cm}|Y|}\hline
+\rowcolor{fondtab}\textbf{Technologie} & \textbf{Rôle et justification} \\ \hline
+TypeScript & Langage unique pour le client et le serveur ; les types évitent de nombreuses erreurs sur les états, les statuts et les profils \\ \hline
+React & Bibliothèque d'interface : les 23 écrans se découpent en composants communs (menu, tableaux, dialogues, parcours en étapes) \\ \hline
+Vite & Serveur de développement rapide et compilation de l'interface \\ \hline
+Node.js et Express & Serveur et API REST, simples et largement documentés \\ \hline
+SQLite et better-sqlite3 & Base de données sans serveur à installer ; contraintes \texttt{CHECK} et \texttt{UNIQUE} et transactions pour la cohérence des compteurs \\ \hline
+Zod & Validation des données reçues par l'API, avec un message d'erreur rattaché au champ concerné \\ \hline
+bcryptjs et express-session & Hachage des codes secrets et sessions par cookie \\ \hline
+Vitest et Supertest & Tests automatiques de l'API, un fichier par cas d'utilisation \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Charte graphique}
+L'interface reprend la structure des maquettes : un menu latéral par profil, une barre du haut avec le fil
+d'Ariane, la recherche et les notifications, puis le contenu de la page. Les couleurs sont des neutres chauds,
+avec un seul accent bleu réservé aux sélections, à l'étape en cours et à l'occupation des stations. La police
+Instrument Sans est utilisée pour l'interface et Geist Mono pour les numéros de série, les numéros de carte
+et les chiffres. Sur téléphone, le menu latéral devient un tiroir ouvert par un bouton, les tableaux défilent
+horizontalement et les dialogues s'ouvrent depuis le bas de l'écran.
+
+\sectionsansnumero{Conclusion}
+Ce chapitre a présenté l'architecture de VéloSf, son diagramme de classes global et l'environnement de
+développement. Les chapitres suivants détaillent la réalisation des cinq sprints.

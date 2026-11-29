@@ -28,6 +28,9 @@ const TEINTES: Record<string, string> = {
   vert: '#2f7d4f', jaune: '#e2b23a', orange: '#d9772b', rose: '#d97a96', violet: '#6d4f9c', marron: '#7a5233', beige: '#d8c7a6',
 };
 const cleTeinte = (c: string) => c.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim().split(/\s+/)[0];
+/** Valeur hexadécimale d'une couleur de vélo saisie en français, ou null si inconnue. */
+export const teinteHex = (couleur: string): string | null => TEINTES[cleTeinte(couleur)] ?? null;
+
 /** Pastille de la couleur du vélo (« Rouge », « Noir »…) ; neutre si la couleur n'est pas reconnue. */
 export function Teinte({ couleur }: { couleur: string }) {
   const fond = TEINTES[cleTeinte(couleur)];

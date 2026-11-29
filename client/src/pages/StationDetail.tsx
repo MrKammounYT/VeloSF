@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, type Station } from '../api';
-import { Alerte, ChipVelo, Docks, Dialogue, EnTete, Pagination, Stat, Teinte, libelleStatutStation, useDonnees, usePagination } from '../composants/commun';
+import { Alerte, ChipVelo, Docks, Dialogue, EnTete, Pagination, Stat, libelleStatutStation, useDonnees, usePagination } from '../composants/commun';
+import { StationIllustration, VeloIllustration } from '../composants/Illustrations';
 import { CarteSchematique } from '../composants/CarteSchematique';
 import { useRafraichirResume } from '../composants/Coquille';
 
@@ -52,7 +53,7 @@ export function StationDetail() {
             <tbody>
               {pag.visibles.map((v) => (
                 <tr key={v.id}>
-                  <td><Teinte couleur={v.couleur} /><span className="nm">{v.numero_serie}</span></td>
+                  <td><VeloIllustration type={v.type} couleur={v.couleur} taille="s" /><span className="nm">{v.numero_serie}</span></td>
                   <td>{v.type}</td><td>{v.couleur}</td>
                   <td><ChipVelo etat={v.etat} reclamation={v.reclamation_ouverte} /></td>
                 </tr>
@@ -65,6 +66,7 @@ export function StationDetail() {
         <section className="card">
           <h3>Emplacement</h3>
           <CarteSchematique hauteur={210} stations={tous.donnees?.stations ?? [s]} surligner={s.id} />
+          <StationIllustration capacite={s.capacite} velos={s.nb_velos} disponibles={s.velos_disponibles} nom={s.nom} />
           <Docks capacite={s.capacite} velos={s.nb_velos} disponibles={s.velos_disponibles} />
           <span className="mut">Occupation : {s.occupation} %</span>
         </section>

@@ -1,0 +1,205 @@
+\chapter{Analyse et spécification des besoins}
+
+\sectionsansnumero{Introduction}
+L'analyse des besoins est une étape déterminante : elle fixe ce que l'application doit faire et pour qui. Ce
+chapitre identifie les acteurs, recense les besoins fonctionnels et non fonctionnels, présente le diagramme de
+cas d'utilisation global et les hypothèses retenues, puis décrit la méthode Scrum, le backlog du produit et la
+planification des cinq sprints.
+
+\section{Identification des acteurs}
+Un acteur représente un rôle joué par une personne ou un système qui interagit avec l'application. Le tableau
+\ref{tab:acteurs} présente les acteurs de VéloSf.
+
+\begin{table}[H]\centering
+\caption{Acteurs du système}\label{tab:acteurs}
+\small\begin{tabularx}{\linewidth}{|L{3.3cm}|Y|C{2.6cm}|}\hline
+\rowcolor{fondtab}\textbf{Acteur} & \textbf{Rôle dans le système} & \textbf{Connexion} \\ \hline
+Responsable & Gère les stations, les fournisseurs et les achats de vélos, planifie les réparations, prépare les itinéraires et donne les ordres de mission & Identifiant et code secret \\ \hline
+Technicien & Effectue le contrôle quotidien, dépose les réclamations et exécute les missions de redistribution & Identifiant et code secret \\ \hline
+Abonné & Loue un vélo avec sa carte d'abonné et son code secret, le restitue et peut signaler un vélo défectueux & Carte et code secret \\ \hline
+Utilisateur occasionnel & Loue un vélo sans abonnement : identité, paiement, carte de courte durée, restitution et remboursement de la caution & Sans compte \\ \hline
+Fournisseur & Fournit les vélos ; il est enregistré par le Responsable et n'utilise pas l'application & Aucune (donnée) \\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Identification des besoins}
+\subsection{Besoins fonctionnels}
+\subsubsection{Responsable}
+\begin{itemize}
+  \item gérer les stations : consulter, créer, modifier, supprimer ;
+  \item gérer les fournisseurs et enregistrer l'achat d'un vélo ;
+  \item consulter les réclamations, planifier une réparation et la marquer comme faite ;
+  \item consulter l'équilibre des stations et les mouvements de location ;
+  \item préparer un itinéraire de redistribution et donner un ordre de mission.
+\end{itemize}
+\subsubsection{Technicien}
+\begin{itemize}
+  \item effectuer le contrôle quotidien des vélos et corriger un contrôle saisi par erreur ;
+  \item enregistrer une réclamation de réparation et consulter ses réclamations ;
+  \item consulter sa mission, exécuter les étapes (prise, dépôt, collecte) et clôturer la mission.
+\end{itemize}
+\subsubsection{Abonné}
+\begin{itemize}
+  \item louer un vélo disponible dans une station de départ ;
+  \item signaler un vélo défectueux, le rendre et en prendre un autre ;
+  \item restituer le vélo dans une station ayant une place libre en indiquant son état.
+\end{itemize}
+\subsubsection{Utilisateur occasionnel}
+\begin{itemize}
+  \item donner son identité, sa station de destination et la durée d'utilisation ;
+  \item payer les frais d'utilisation et la caution, recevoir une carte de courte durée et choisir un vélo ;
+  \item rendre le vélo et la carte, et récupérer la caution.
+\end{itemize}
+
+\subsection{Besoins non fonctionnels}
+\begin{itemize}
+  \item \textbf{Sécurité} : codes secrets hachés (bcrypt), sessions par cookie, blocage du compte après
+        plusieurs essais, contrôle d'accès par profil vérifié par le serveur sur chaque route ;
+  \item \textbf{Cohérence des données} : le nombre de vélos d'une station est recalculé dans la même
+        transaction que l'opération qui déplace le vélo, et la base refuse tout dépassement de capacité ;
+  \item \textbf{Ergonomie} : interface en français, parcours guidés en étapes, messages d'erreur précis sous le
+        champ concerné ;
+  \item \textbf{Adaptabilité} : affichage adapté aux ordinateurs, aux tablettes et aux téléphones ;
+  \item \textbf{Maintenabilité} : code typé (TypeScript), règles non définies isolées dans un fichier de
+        configuration, un test automatique par cas d'utilisation.
+\end{itemize}
+
+\section{Diagramme de cas d'utilisation global}
+La figure \ref{fig:uc-global} présente les douze cas d'utilisation. Nous avons unifié la numérotation
+(CU1 à CU12), séparé « Préparer un itinéraire » (CU10) et « Donner un ordre de mission » (CU11), qui étaient
+fusionnés dans le dossier initial, et ajouté le cas « S'authentifier » (CU12).
+
+\fig[\linewidth]{uml/uc-global.png}{Diagramme de cas d'utilisation global}{fig:uc-global}
+
+\section{Hypothèses retenues}
+Le cas d'étude laisse plusieurs règles sans réponse. Chaque hypothèse est isolée dans le fichier
+\texttt{server/src/config/hypotheses.ts} et peut être modifiée sans toucher au reste du code.
+
+\begin{longtable}{|C{1cm}|L{6.6cm}|L{6.6cm}|}
+\caption{Hypothèses appliquées}\label{tab:hypotheses}\\ \hline
+\rowcolor{fondtab}\textbf{N°} & \textbf{Hypothèse} & \textbf{Mise en œuvre} \\ \hline \endfirsthead
+\hline\rowcolor{fondtab}\textbf{N°} & \textbf{Hypothèse} & \textbf{Mise en œuvre} \\ \hline \endhead
+H1 & Les stations ont un nom & Champ obligatoire \\ \hline
+H2 & Le fournisseur a une adresse, un téléphone et un e-mail & Champs facultatifs, e-mail vérifié s'il est saisi \\ \hline
+H3 & Le vélo est affecté à une station à l'achat ; types Ville, VTT, Électrique & Station obligatoire, refus si elle est pleine \\ \hline
+H4 & Responsable et Technicien se connectent par identifiant et code secret ; l'occasionnel n'a pas de compte & Session par cookie, code haché \\ \hline
+H5 & Blocage après plusieurs essais ; « code secret oublié » & Blocage au 5\textsuperscript{e} échec ; message « adressez-vous au Responsable » \\ \hline
+H6 & Une réparation est affectée à un technicien et à une date & Un technicien est « occupé » s'il a déjà une réparation ce jour-là \\ \hline
+H7 & Statuts de réclamation et états du vélo & À planifier $\rightarrow$ planifiée (vélo en réparation) $\rightarrow$ traitée (vélo disponible) \\ \hline
+H8 & Un vélo rendu en mauvais état crée une réclamation & Signalement pendant la location ou à la restitution \\ \hline
+H9 & Un abonné n'a qu'une location en cours & Refus d'une deuxième location \\ \hline
+H10 & Pièce d'identité de l'occasionnel : CIN ou passeport & Liste déroulante et numéro \\ \hline
+H11 & Paiement par carte ou en espèces, en TND ; tarifs et caution non définis & Montants affichés « — TND » ; paiement simulé \\ \hline
+H12 & Un camion est attribué à l'ordre de mission & Camion obligatoire, capacité vérifiée \\ \hline
+H13 & Statuts d'ordre : brouillon, envoyé, en cours, terminé & Brouillon invisible du technicien \\ \hline
+H14 & « Vide » sous 20~\% d'occupation, « Pleine » à 100~\% & Statut calculé pour chaque station \\ \hline
+H15 & Suppression refusée d'une station avec vélos ou d'un fournisseur lié à des vélos & Message d'erreur explicite \\ \hline
+\end{longtable}
+
+\section{Méthodologie adoptée}
+\subsection{La méthode agile Scrum}
+Scrum est un cadre de travail agile qui découpe un projet en itérations courtes et de durée fixe, les
+\emph{sprints}. Chaque sprint produit un incrément utilisable du produit, présenté puis évalué avant de
+planifier le suivant. Ce fonctionnement convient à notre projet : le cas d'étude laissait des questions
+ouvertes, et les revues de sprint ont permis de les trancher au fur et à mesure.
+
+\subsection{Les rôles}
+\begin{itemize}
+  \item \textbf{Product Owner} : il porte la vision du produit et priorise le backlog. Ce rôle est tenu par
+        notre encadrant, qui a fourni le cas d'étude et validé les hypothèses ;
+  \item \textbf{Scrum Master} : il veille au respect de la méthode et lève les obstacles. Dans notre équipe,
+        ce rôle est tenu à tour de rôle par le \textbf{responsable de chaque sprint} ;
+  \item \textbf{Équipe de développement} : les cinq membres, qui conçoivent, développent et testent ensemble
+        les fonctionnalités de chaque sprint.
+\end{itemize}
+
+\subsection{Les événements}
+\begin{itemize}
+  \item \textbf{Planification du sprint} : choix des user stories et découpage en tâches estimées en heures ;
+  \item \textbf{Mêlée quotidienne} : point court sur l'avancement et les blocages ;
+  \item \textbf{Revue de sprint} : démonstration de l'incrément à l'encadrant ;
+  \item \textbf{Rétrospective} : ce qui a fonctionné et ce qu'il faut améliorer au sprint suivant.
+\end{itemize}
+
+\section{Équipe et backlog du produit}
+\subsection{Équipe du projet}
+\begin{table}[H]\centering
+\caption{Équipe du projet}\label{tab:equipe}
+\small\begin{tabularx}{0.85\linewidth}{|L{4.6cm}|Y|}\hline
+\rowcolor{fondtab}\textbf{Membre} & \textbf{Rôle} \\ \hline
+\membreA & Responsable du sprint 1, développement \\ \hline
+\membreB & Responsable du sprint 2, développement \\ \hline
+\membreC & Responsable du sprint 3, développement \\ \hline
+\membreD & Responsable du sprint 4, développement \\ \hline
+\membreE & Responsable du sprint 5, développement \\ \hline
+\encadrant & Product Owner (encadrant) \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Backlog du produit}
+Le backlog du produit rassemble les fonctionnalités attendues sous forme de \emph{user stories}. Chacune est
+priorisée selon la méthode MoSCoW (M : indispensable, S : important, C : si le temps le permet) et estimée en
+points d'effort.
+
+{\small
+\begin{longtable}{|C{1.1cm}|L{7.4cm}|C{1.3cm}|C{1cm}|C{1.1cm}|C{1.1cm}|}
+\caption{Backlog du produit}\label{tab:backlog}\\ \hline
+\rowcolor{fondtab}\textbf{ID} & \textbf{User story} & \textbf{CU} & \textbf{Prio.} & \textbf{Points} & \textbf{Sprint} \\ \hline \endfirsthead
+\hline\rowcolor{fondtab}\textbf{ID} & \textbf{User story} & \textbf{CU} & \textbf{Prio.} & \textbf{Points} & \textbf{Sprint} \\ \hline \endhead
+US01 & En tant qu'utilisateur, je veux m'authentifier afin d'accéder à mon espace. & CU12 & M & 5 & 1 \\ \hline
+US02 & En tant qu'équipe, je veux un socle technique, une base de données et un jeu de données initial. & – & M & 5 & 1 \\ \hline
+US03 & En tant qu'utilisateur, je veux un menu et des accès adaptés à mon profil. & CU12 & M & 3 & 1 \\ \hline
+US04 & En tant que Responsable, je veux consulter la liste des stations, leur capacité et leur occupation. & CU1 & M & 3 & 1 \\ \hline
+US05 & En tant que Responsable, je veux créer et modifier une station. & CU1 & M & 3 & 1 \\ \hline
+US06 & En tant que Responsable, je veux consulter le détail d'une station et la supprimer. & CU1 & S & 3 & 1 \\ \hline
+US07 & En tant que Responsable, je veux gérer les fournisseurs. & CU3 & M & 5 & 2 \\ \hline
+US08 & En tant que Responsable, je veux acheter un vélo (couleur, type, numéro de série, fournisseur). & CU2 & M & 5 & 2 \\ \hline
+US09 & En tant que Technicien, je veux faire le contrôle quotidien des vélos. & CU8 & M & 5 & 2 \\ \hline
+US10 & En tant que Technicien, je veux enregistrer une réclamation (vélo, diagnostic, technicien, date). & CU8 & M & 3 & 2 \\ \hline
+US11 & En tant que Responsable, je veux consulter les réclamations. & CU4 & M & 3 & 2 \\ \hline
+US12 & En tant que Responsable, je veux planifier une réparation. & CU4 & M & 5 & 2 \\ \hline
+US13 & En tant qu'Abonné, je veux louer un vélo avec ma carte et mon code secret. & CU5 & M & 8 & 3 \\ \hline
+US14 & En tant qu'Abonné, je veux signaler un vélo défectueux et en prendre un autre. & CU5 & S & 3 & 3 \\ \hline
+US15 & En tant qu'Abonné, je veux restituer le vélo dans une station proche de ma destination. & CU7 & M & 5 & 3 \\ \hline
+US21 & En tant que Responsable, je veux voir l'équilibre des stations et les mouvements de location. & CU10 & M & 5 & 3 \\ \hline
+US16 & En tant qu'Utilisateur occasionnel, je veux donner mon identité, ma destination et la durée. & CU6 & M & 3 & 4 \\ \hline
+US17 & En tant qu'Utilisateur occasionnel, je veux voir et payer les frais et la caution. & CU6 & M & 5 & 4 \\ \hline
+US18 & En tant qu'Utilisateur occasionnel, je veux recevoir une carte courte durée et prendre un vélo. & CU6 & M & 3 & 4 \\ \hline
+US19 & En tant qu'Utilisateur occasionnel, je veux rendre le vélo et la carte et récupérer ma caution. & CU7 & M & 5 & 4 \\ \hline
+US20 & En tant que Responsable, je veux que le dépassement de durée soit géré (règle à définir). & CU7 & C & 3 & 4 \\ \hline
+US27 & En tant qu'utilisateur, je veux rechercher, filtrer, paginer et exporter les tableaux. & – & S & 3 & 4 \\ \hline
+US22 & En tant que Responsable, je veux préparer un itinéraire de redistribution. & CU10 & M & 5 & 5 \\ \hline
+US23 & En tant que Responsable, je veux donner un ordre de mission à un technicien. & CU11 & M & 5 & 5 \\ \hline
+US24 & En tant que Technicien, je veux consulter ma mission. & CU9 & M & 3 & 5 \\ \hline
+US25 & En tant que Technicien, je veux exécuter les étapes (prendre, déposer, collecter). & CU9 & M & 5 & 5 \\ \hline
+US26 & En tant que Technicien, je veux clôturer ma mission avec un récapitulatif. & CU9 & M & 3 & 5 \\ \hline
+US28 & En tant qu'équipe, je veux tester CU1 à CU12 et corriger les anomalies. & toutes & M & 5 & 5 \\ \hline
+US29 & En tant qu'équipe, je veux une documentation et des instructions de lancement. & – & S & 2 & 5 \\ \hline
+\multicolumn{4}{|r|}{\textbf{Total}} & \textbf{119} & \\ \hline
+\end{longtable}}
+
+\section{Planification des sprints}
+Le projet est découpé en cinq sprints sur huit semaines, soit environ huit jours ouvrés par sprint, pour une
+vélocité cible d'environ 24 points. Chaque sprint a un responsable qui pilote ses tâches, suit l'avancement et
+présente l'incrément lors de la revue.
+
+\begin{table}[H]\centering
+\caption{Planification des sprints}\label{tab:sprints}
+\small\begin{tabularx}{\linewidth}{|C{1.4cm}|L{2.6cm}|Y|C{2.3cm}|C{1.2cm}|}\hline
+\rowcolor{fondtab}\textbf{Sprint} & \textbf{Responsable} & \textbf{Objectif} & \textbf{User stories} & \textbf{Points} \\ \hline
+1 & \membreA & Socle, authentification et stations & US01 à US06 & 22 \\ \hline
+2 & \membreB & Parc et maintenance & US07 à US12 & 26 \\ \hline
+3 & \membreC & Location par abonnement et équilibre des stations & US13 à US15, US21 & 21 \\ \hline
+4 & \membreD & Location occasionnelle et outils des tableaux & US16 à US20, US27 & 22 \\ \hline
+5 & \membreE & Redistribution, recette et documentation & US22 à US26, US28, US29 & 28 \\ \hline
+\end{tabularx}
+\end{table}
+
+L'ordre des sprints suit les dépendances entre user stories : la location (sprint 3) suppose des stations
+(sprint 1) et des vélos achetés (sprint 2) ; l'équilibre des stations suppose des locations ; les itinéraires
+et les missions (sprint 5) s'appuient sur l'équilibre des stations.
+
+\sectionsansnumero{Conclusion}
+Ce chapitre a identifié les acteurs et les besoins, présenté le diagramme de cas d'utilisation global, les
+hypothèses retenues, la méthode Scrum, le backlog du produit et la planification des sprints. Le chapitre
+suivant présente l'architecture de l'application et l'environnement de développement.

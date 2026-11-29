@@ -1,0 +1,137 @@
+\chapter{Sprint 3 : location par abonnement et équilibre des stations}
+
+\sectionsansnumero{Introduction}
+Le troisième sprint, piloté par \membreC, ouvre la location aux abonnés : choisir un vélo, le signaler s'il est
+défectueux et le restituer dans une station proche de la destination. Les locations produisant des mouvements
+entre stations, le sprint livre aussi au Responsable la vue de l'équilibre des stations et des mouvements de
+location.
+
+\section{Backlog du sprint}
+{\small
+\begin{longtable}{|C{1.2cm}|C{1.2cm}|L{8.4cm}|C{1.5cm}|C{1.4cm}|}
+\caption{Backlog du sprint 3}\label{tab:backlog-s3}\\ \hline
+\rowcolor{fondtab}\textbf{Tâche} & \textbf{US} & \textbf{Description} & \textbf{Type} & \textbf{Durée (h)} \\ \hline \endfirsthead
+\hline\rowcolor{fondtab}\textbf{Tâche} & \textbf{US} & \textbf{Description} & \textbf{Type} & \textbf{Durée (h)} \\ \hline \endhead
+T32 & US13 & API location abonné (vélo disponible, mise à jour de la station) & Back & 8 \\ \hline
+T33 & US13 & Écran 13 : choix du vélo (parcours guidé, identification par la connexion) & Front & 8 \\ \hline
+T34 & US13 & Écran 14 : confirmation de la location & Front & 3 \\ \hline
+T35 & US13 & Tests du CU5 & Test & 4 \\ \hline
+T36 & US14 & API échange d'un vélo défectueux et réclamation associée (H8) & Back & 4 \\ \hline
+T37 & US14 & Page « Vélo défectueux » accessible depuis le menu & Front & 3 \\ \hline
+T38 & US15 & API restitution abonné (stations avec places libres) & Back & 6 \\ \hline
+T39 & US15 & Écran 15 : restitution & Front & 5 \\ \hline
+T40 & US15 & Tests du CU7 côté abonné & Test & 3 \\ \hline
+T54 & US21 & API équilibre des stations (statuts selon H14, mouvements de location) & Back & 5 \\ \hline
+T55 & US21 & Écran 09 : équilibre des stations et page des mouvements de location & Front & 6 \\ \hline
+T56 & US21 & Tests de l'équilibre des stations & Test & 2 \\ \hline
+\multicolumn{4}{|r|}{\textbf{Total}} & \textbf{57} \\ \hline
+\end{longtable}}
+
+\section{Spécification des besoins}
+\subsection{Diagramme de cas d'utilisation}
+\fig[0.9\linewidth]{uml/uc-sprint3.png}{Diagramme de cas d'utilisation du sprint 3}{fig:uc-s3}
+
+\subsection{Description textuelle des principaux cas d'utilisation}
+\begin{itemize}\item Description textuelle du cas d'utilisation « Louer un vélo (abonné) »\end{itemize}
+\begin{descriptioncu}{Louer un vélo (abonné)}{tab:cu-louer-abo}
+\lignecu{Acteur}{Abonné}
+\lignecu{Pré-conditions}{L'abonné est connecté avec sa carte et son code secret ; la station de départ a au moins un vélo disponible}
+\lignecu{Post-conditions}{Une location est ouverte ; le vélo n'est plus disponible ; le nombre de vélos de la station diminue}
+\lignecu{Scénario nominal}{1. L'abonné choisit « Louer un vélo » ; le système affiche le parcours en trois étapes.\newline
+2. Il choisit la station de départ ; le système affiche les vélos disponibles.\newline
+3. Il choisit un vélo.\newline
+4. Le système ouvre la location et affiche l'étape « Location en cours ».}
+\lignecu{Scénario alternatif}{3a. L'abonné signale un vélo défectueux depuis l'entrée « Vélo défectueux » du menu : le vélo est retiré de la location, une réclamation est créée (H8) et il en choisit un autre.}
+\lignecu{Exceptions}{2a. Aucun vélo disponible dans la station : le système invite à choisir une autre station.\newline
+4a. L'abonné a déjà une location en cours : refusée (H9).}
+\end{descriptioncu}
+
+\begin{itemize}\item Description textuelle du cas d'utilisation « Restituer un vélo (abonné) »\end{itemize}
+\begin{descriptioncu}{Restituer un vélo (abonné)}{tab:cu-rest-abo}
+\lignecu{Acteur}{Abonné}
+\lignecu{Pré-condition}{Une location est en cours}
+\lignecu{Post-conditions}{La location est clôturée ; le vélo est disponible dans la station d'arrivée}
+\lignecu{Scénario nominal}{1. L'abonné choisit « Restituer le vélo ».\newline
+2. Le système affiche les stations triées par nombre de places libres, avec leur rangée de bornes.\newline
+3. L'abonné choisit une station et indique que le vélo est en bon état.\newline
+4. Le système clôture la location et met à jour la station d'arrivée.}
+\lignecu{Scénario alternatif}{3a. Le vélo est en mauvais état : l'abonné décrit le problème et une réclamation est créée (H8).}
+\lignecu{Exception}{3b. Station pleine : elle ne peut pas être choisie ; le système propose les autres stations.}
+\end{descriptioncu}
+
+\begin{itemize}\item Description textuelle du cas d'utilisation « Consulter l'équilibre des stations »\end{itemize}
+\begin{descriptioncu}{Consulter l'équilibre des stations}{tab:cu-equilibre}
+\lignecu{Acteur}{Responsable}
+\lignecu{Pré-condition}{Le Responsable est authentifié}
+\lignecu{Post-condition}{Les stations à rééquilibrer sont identifiées}
+\lignecu{Scénario nominal}{1. Le Responsable ouvre « Équilibre des stations ».\newline
+2. Le système affiche le nombre de stations pleines, vides et équilibrées (H14), puis chaque station avec ses bornes.\newline
+3. Le système propose les déplacements à effectuer, de la station la plus pleine vers la plus vide.}
+\lignecu{Scénario alternatif}{1a. Le Responsable ouvre « Mouvements de location » : départs, arrivées et solde de chaque station sur les sept derniers jours.}
+\lignecu{Exception}{3a. Aucune station déséquilibrée : aucun déplacement n'est proposé.}
+\end{descriptioncu}
+
+\section{Maquettes}
+L'écran 12 de la maquette initiale demandait à l'abonné de saisir de nouveau sa carte et son code secret. Il a
+été supprimé : la connexion vaut identification.
+\fig{maquettes/13-abonne-velos.png}{Maquette du choix d'un vélo}{fig:maq-abo-velos}
+\fig{maquettes/14-abonne-confirmation.png}{Maquette de la confirmation de location}{fig:maq-abo-conf}
+\fig{maquettes/15-abonne-restitution.png}{Maquette de la restitution}{fig:maq-abo-rest}
+\fig{maquettes/09-equilibre.png}{Maquette de l'équilibre des stations}{fig:maq-equilibre}
+
+\section{Conception}
+\subsection{Diagramme de classes}
+\fig[0.9\linewidth]{uml/classes-sprint3.png}{Diagramme de classes du sprint 3}{fig:classes-s3}
+
+\subsection{Diagrammes de séquence}
+\subsubsection{Diagramme de séquence « Louer un vélo (abonné) »}
+\fig[0.9\linewidth]{uml/seq-louer-abonne.png}{Diagramme de séquence « Louer un vélo (abonné) »}{fig:seq-louer-abo}
+\subsubsection{Diagramme de séquence « Restituer un vélo (abonné) »}
+\fig[0.9\linewidth]{uml/seq-restituer-abonne.png}{Diagramme de séquence « Restituer un vélo (abonné) »}{fig:seq-rest-abo}
+
+\section{Réalisation}
+\subsection{Interface du choix d'un vélo}
+Le parcours de location s'affiche en étapes non cliquables : on avance uniquement en validant l'étape en cours.
+Chaque vélo est représenté par un dessin dans sa couleur et selon son type ; l'entrée « Vélo défectueux » est
+signalée en rouge dans le menu.
+\fig{ecrans/21-abonne-velos.png}{Interface du choix d'un vélo}{fig:ecr-abo-velos}
+
+\subsection{Interface de la location en cours}
+\fig{ecrans/22-abonne-confirmation.png}{Interface de la location en cours}{fig:ecr-abo-conf}
+
+\subsection{Interface « Vélo défectueux »}
+\fig{ecrans/23-abonne-defectueux.png}{Interface de signalement d'un vélo défectueux}{fig:ecr-abo-def}
+
+\subsection{Interface de restitution}
+\fig{ecrans/24-abonne-restitution.png}{Interface de restitution d'un vélo}{fig:ecr-abo-rest}
+\fig{ecrans/25-abonne-restitue.png}{Interface de fin de location}{fig:ecr-abo-fin}
+
+\subsection{Interface de l'équilibre des stations}
+Chaque station est dessinée avec sa borne et ses places : vélos disponibles en bleu, vélos en panne en ambre,
+places libres vides.
+\fig{ecrans/11-equilibre.png}{Interface de l'équilibre des stations}{fig:ecr-equilibre}
+
+\subsection{Interface des mouvements de location}
+\fig{ecrans/12-mouvements.png}{Interface des mouvements de location}{fig:ecr-mouvements}
+
+\subsection{Affichage sur téléphone}
+\figmobile{ecrans/38-mobile-abonne.png}{Location d'un vélo sur téléphone}{fig:mob-abonne}%
+          {ecrans/36-mobile-stations.png}{Liste des stations sur téléphone}{fig:mob-stations}
+
+\section{Test et validation}
+\begin{table}[H]\centering
+\caption{Tests du sprint 3}\label{tab:tests-s3}
+\small\begin{tabularx}{\linewidth}{|C{1.4cm}|Y|C{1.6cm}|}\hline
+\rowcolor{fondtab}\textbf{CU} & \textbf{Scénario testé} & \textbf{Résultat} \\ \hline
+CU5 & Choix du vélo et ouverture de la location & \ok\ Réussi \\ \hline
+CU5 & Signale un vélo défectueux, le rend et en prend un autre (H8) & \ok\ Réussi \\ \hline
+CU5 & Exceptions : code incorrect, aucun vélo disponible, location déjà en cours (H9) & \ok\ Réussi \\ \hline
+CU7 & Restitution dans une station avec places libres, location clôturée & \ok\ Réussi \\ \hline
+CU7 & Vélo signalé en mauvais état $\rightarrow$ réclamation (H8) ; station pleine $\rightarrow$ autre station proposée & \ok\ Réussi \\ \hline
+CU10 & Consulte l'équilibre (H14) et les mouvements de location & \ok\ Réussi \\ \hline
+\end{tabularx}
+\end{table}
+
+\sectionsansnumero{Conclusion}
+À la fin de ce sprint, un abonné loue, signale un vélo défectueux et le restitue, et le Responsable suit
+l'équilibre des stations. Le sprint suivant ouvre la location aux utilisateurs occasionnels.

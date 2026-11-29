@@ -1,0 +1,142 @@
+\chapter{Sprint 1 : socle, authentification et stations}
+
+\sectionsansnumero{Introduction}
+Le premier sprint, piloté par \membreA, pose les fondations de l'application : la structure du projet, la base
+de données et son jeu de données initial, les composants communs de l'interface, l'authentification avec le
+contrôle d'accès par profil, puis la gestion des stations par le Responsable.
+
+\section{Backlog du sprint}
+Le backlog du sprint détaille les tâches à réaliser pour chaque user story retenue, avec leur estimation.
+
+{\small
+\begin{longtable}{|C{1.2cm}|C{1.2cm}|L{8.4cm}|C{1.5cm}|C{1.4cm}|}
+\caption{Backlog du sprint 1}\label{tab:backlog-s1}\\ \hline
+\rowcolor{fondtab}\textbf{Tâche} & \textbf{US} & \textbf{Description} & \textbf{Type} & \textbf{Durée (h)} \\ \hline \endfirsthead
+\hline\rowcolor{fondtab}\textbf{Tâche} & \textbf{US} & \textbf{Description} & \textbf{Type} & \textbf{Durée (h)} \\ \hline \endhead
+T01 & US02 & Initialiser le projet et sa structure & Back & 4 \\ \hline
+T02 & US02 & Créer la base de données à partir de \texttt{database/schema.sql} & BD & 4 \\ \hline
+T03 & US02 & Créer le jeu de données initial & BD & 4 \\ \hline
+T04 & US02 & Intégrer les composants communs (menu, barre du haut, cartes, tableau) & Front & 8 \\ \hline
+T05 & US01 & API d'authentification (code secret haché, session) & Back & 6 \\ \hline
+T06 & US01 & Écran 01 : connexion avec choix du profil & Front & 6 \\ \hline
+T07 & US01 & Messages d'erreur (code incorrect, compte inconnu) & Front & 2 \\ \hline
+T08 & US01 & Tests du CU12 & Test & 3 \\ \hline
+T09 & US03 & Contrôle d'accès par profil & Back & 4 \\ \hline
+T10 & US03 & Menu par profil (icônes et sections) & Front & 4 \\ \hline
+T11 & US04 & API liste des stations (occupation, statut) & Back & 4 \\ \hline
+T12 & US04 & Écran 02 : liste des stations & Front & 6 \\ \hline
+T13 & US05 & API création et modification de station (validations) & Back & 4 \\ \hline
+T14 & US05 & Écran 03 : formulaire de station & Front & 5 \\ \hline
+T15 & US06 & API détail et suppression de station (refus si vélos présents, H15) & Back & 3 \\ \hline
+T16 & US06 & Écran 04 : détail d'une station & Front & 5 \\ \hline
+\multicolumn{4}{|r|}{\textbf{Total}} & \textbf{72} \\ \hline
+\end{longtable}}
+
+\section{Spécification des besoins}
+\subsection{Diagramme de cas d'utilisation}
+\fig[0.9\linewidth]{uml/uc-sprint1.png}{Diagramme de cas d'utilisation du sprint 1}{fig:uc-s1}
+
+\subsection{Description textuelle des principaux cas d'utilisation}
+\begin{itemize}
+  \item Description textuelle du cas d'utilisation « S'authentifier »
+\end{itemize}
+\begin{descriptioncu}{S'authentifier}{tab:cu-auth}
+\lignecu{Acteurs}{Responsable, Technicien, Abonné}
+\lignecu{Pré-condition}{L'utilisateur possède un compte}
+\lignecu{Post-condition}{Une session est ouverte et le menu du profil est affiché}
+\lignecu{Scénario nominal}{1. Le système affiche l'écran de connexion.\newline
+2. L'utilisateur choisit son profil et saisit son identifiant (ou son numéro de carte) et son code secret.\newline
+3. Le système vérifie les informations.\newline
+4. Le système ouvre la session et affiche la page d'accueil du profil.}
+\lignecu{Scénarios alternatifs}{2a. L'utilisateur occasionnel choisit « Louer sans compte » et accède à la location sans s'authentifier.\newline
+2b. L'utilisateur choisit « Code secret oublié ? » : le système l'invite à s'adresser au Responsable (H5).}
+\lignecu{Exceptions}{3a. Identifiant ou code incorrect : le système affiche le nombre d'essais restants et reprend à l'étape 2.\newline
+3b. Cinquième échec : le compte est bloqué (H5).}
+\end{descriptioncu}
+
+\begin{itemize}
+  \item Description textuelle du cas d'utilisation « Gérer les stations »
+\end{itemize}
+\begin{descriptioncu}{Gérer les stations}{tab:cu-stations}
+\lignecu{Acteur}{Responsable}
+\lignecu{Pré-condition}{Le Responsable est authentifié}
+\lignecu{Post-condition}{La station est créée, modifiée ou supprimée}
+\lignecu{Scénario nominal}{1. Le Responsable ouvre la liste des stations.\newline
+2. Le système affiche le nom, l'adresse, la capacité, le nombre de vélos, l'occupation et le statut de chaque station.\newline
+3. Le Responsable choisit « Nouvelle station » et saisit le nom, l'adresse et la capacité, puis place la station sur la carte.\newline
+4. Le système valide les données et enregistre la station.}
+\lignecu{Scénarios alternatifs}{1a. Le Responsable recherche ou filtre les stations, ou exporte la liste en CSV.\newline
+3a. Le Responsable ouvre le détail d'une station pour la modifier ou la supprimer.}
+\lignecu{Exceptions}{4a. Champ obligatoire manquant : message sous le champ concerné.\newline
+4b. Capacité inférieure au nombre de vélos présents : modification refusée.\newline
+4c. Suppression d'une station qui contient des vélos : refusée (H15).}
+\end{descriptioncu}
+
+\section{Maquettes}
+Les maquettes ont été réalisées en HTML au format 1440 $\times$ 900 avant le développement.
+
+\fig{maquettes/01-connexion.png}{Maquette de l'écran de connexion}{fig:maq-s1-connexion}
+\fig{maquettes/02-stations-liste.png}{Maquette de la liste des stations}{fig:maq-s1-liste}
+\fig{maquettes/03-station-formulaire.png}{Maquette du formulaire de station}{fig:maq-s1-form}
+\fig{maquettes/04-station-detail.png}{Maquette du détail d'une station}{fig:maq-s1-detail}
+
+\section{Conception}
+\subsection{Diagramme de classes}
+\fig[0.85\linewidth]{uml/classes-sprint1.png}{Diagramme de classes du sprint 1}{fig:classes-s1}
+
+\subsection{Diagrammes de séquence}
+\subsubsection{Diagramme de séquence « S'authentifier »}
+\fig[0.92\linewidth]{uml/seq-authentification.png}{Diagramme de séquence « S'authentifier »}{fig:seq-auth}
+\subsubsection{Diagramme de séquence « Créer une station »}
+\fig[0.92\linewidth]{uml/seq-creer-station.png}{Diagramme de séquence « Créer une station »}{fig:seq-station}
+
+\section{Réalisation}
+\subsection{Interface de connexion}
+L'écran de connexion permet de choisir le profil (Abonné, Technicien ou Responsable) avant de saisir
+l'identifiant ou le numéro de carte et le code secret. Un lien mène l'utilisateur occasionnel vers la location
+sans compte.
+\fig{ecrans/01-connexion.png}{Interface de connexion}{fig:ecr-connexion}
+
+\subsection{Interface de la liste des stations}
+Le Responsable arrive sur la liste des stations : quatre chiffres clés, puis un tableau avec recherche, filtres,
+tri, export CSV et pagination. La colonne « Occupation » montre une rangée de bornes : une pastille bleue par
+vélo disponible, ambre par vélo en panne et un anneau par place libre.
+\fig{ecrans/02-stations.png}{Interface de la liste des stations}{fig:ecr-stations}
+
+\subsection{Interface du formulaire de station}
+Le nombre de vélos présents est calculé et affiché en lecture seule ; un clic sur la carte place la station.
+\fig{ecrans/04-station-formulaire.png}{Interface de création d'une station}{fig:ecr-station-form}
+
+\subsection{Interface du détail d'une station}
+Le détail affiche la capacité, les vélos présents (avec un dessin de chaque vélo dans sa couleur et selon son
+type) et l'emplacement de la station sur la carte schématique.
+\fig{ecrans/03-station-detail.png}{Interface du détail d'une station}{fig:ecr-station-detail}
+
+\subsection{Affichage sur téléphone}
+Sur téléphone, le menu latéral devient un tiroir ouvert par le bouton en haut à gauche, et les tableaux
+défilent horizontalement.
+\figmobile{ecrans/35-mobile-connexion.png}{Connexion sur téléphone}{fig:mob-connexion}%
+          {ecrans/37-mobile-menu.png}{Menu du Responsable sur téléphone}{fig:mob-menu}
+
+\section{Test et validation}
+Chaque cas d'utilisation est couvert par un fichier de tests automatiques de l'API (Vitest et Supertest), qui
+vérifie le scénario nominal, les scénarios alternatifs et les exceptions.
+
+\begin{table}[H]\centering
+\caption{Tests du sprint 1}\label{tab:tests-s1}
+\small\begin{tabularx}{\linewidth}{|C{1.4cm}|Y|C{1.6cm}|}\hline
+\rowcolor{fondtab}\textbf{CU} & \textbf{Scénario testé} & \textbf{Résultat} \\ \hline
+CU12 & Ouvre une session sur le profil choisi (H4) & \ok\ Réussi \\ \hline
+CU12 & Contrôle d'accès : chaque profil n'accède qu'à ses écrans & \ok\ Réussi \\ \hline
+CU12 & Exceptions : identifiant ou code incorrect, mauvais profil, blocage après plusieurs essais (H5) & \ok\ Réussi \\ \hline
+CU12 & Code secret oublié et déconnexion & \ok\ Réussi \\ \hline
+CU1 & Liste les stations avec occupation et statut (H14) & \ok\ Réussi \\ \hline
+CU1 & Crée, consulte, modifie puis supprime une station & \ok\ Réussi \\ \hline
+CU1 & Exceptions : champ manquant, capacité inférieure aux vélos présents, suppression avec vélos (H15) & \ok\ Réussi \\ \hline
+CU1 & Refuse l'accès aux autres profils & \ok\ Réussi \\ \hline
+\end{tabularx}
+\end{table}
+
+\sectionsansnumero{Conclusion}
+À la fin de ce sprint, chaque profil se connecte et ne voit que son menu, et le Responsable gère les stations.
+Le sprint suivant traite le parc de vélos et la maintenance.

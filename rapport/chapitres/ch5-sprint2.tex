@@ -1,0 +1,148 @@
+\chapter{Sprint 2 : parc et maintenance}
+
+\sectionsansnumero{Introduction}
+Le deuxième sprint, piloté par \membreB, complète la gestion du parc et met en place la chaîne de maintenance :
+le Responsable gère les fournisseurs et enregistre les achats de vélos ; le Technicien effectue le contrôle
+quotidien et dépose des réclamations ; le Responsable planifie ensuite les réparations.
+
+\section{Backlog du sprint}
+{\small
+\begin{longtable}{|C{1.2cm}|C{1.2cm}|L{8.4cm}|C{1.5cm}|C{1.4cm}|}
+\caption{Backlog du sprint 2}\label{tab:backlog-s2}\\ \hline
+\rowcolor{fondtab}\textbf{Tâche} & \textbf{US} & \textbf{Description} & \textbf{Type} & \textbf{Durée (h)} \\ \hline \endfirsthead
+\hline\rowcolor{fondtab}\textbf{Tâche} & \textbf{US} & \textbf{Description} & \textbf{Type} & \textbf{Durée (h)} \\ \hline \endhead
+T17 & US07 & API fournisseurs & Back & 4 \\ \hline
+T18 & US07 & Écran 05 : fournisseurs (liste et dialogue d'ajout) & Front & 6 \\ \hline
+T19 & US07 & Tests du CU3 & Test & 2 \\ \hline
+T20 & US08 & API achat de vélo (numéro de série unique) & Back & 4 \\ \hline
+T21 & US08 & Écran 06 : achat d'un vélo & Front & 5 \\ \hline
+T22 & US08 & Tests des CU1 et CU2 & Test & 3 \\ \hline
+T23 & US09 & API liste des vélos à contrôler, enregistrement et annulation du résultat & Back & 4 \\ \hline
+T24 & US09 & Écran 20 : contrôle quotidien & Front & 6 \\ \hline
+T25 & US10 & API réclamation (technicien et date renseignés automatiquement) & Back & 3 \\ \hline
+T26 & US10 & Écran 21 : réclamations du technicien et dialogue de saisie & Front & 4 \\ \hline
+T27 & US11 & API liste des réclamations et statuts & Back & 3 \\ \hline
+T28 & US11 & Écran 07 : réclamations & Front & 6 \\ \hline
+T29 & US12 & API planification (date, technicien (H6), vélo en réparation) & Back & 5 \\ \hline
+T30 & US12 & Écran 08 : planification avec calendrier et dialogue « Planifier » & Front & 8 \\ \hline
+T31 & US12 & Tests des CU4 et CU8 & Test & 3 \\ \hline
+\multicolumn{4}{|r|}{\textbf{Total}} & \textbf{66} \\ \hline
+\end{longtable}}
+
+\section{Spécification des besoins}
+\subsection{Diagramme de cas d'utilisation}
+\fig[0.95\linewidth]{uml/uc-sprint2.png}{Diagramme de cas d'utilisation du sprint 2}{fig:uc-s2}
+
+\subsection{Description textuelle des principaux cas d'utilisation}
+\begin{itemize}\item Description textuelle du cas d'utilisation « Acheter un vélo »\end{itemize}
+\begin{descriptioncu}{Acheter un vélo}{tab:cu-achat}
+\lignecu{Acteur}{Responsable}
+\lignecu{Pré-conditions}{Le Responsable est authentifié ; au moins un fournisseur existe}
+\lignecu{Post-condition}{Le vélo existe, à l'état « disponible », dans la station d'affectation (H3)}
+\lignecu{Scénario nominal}{1. Le Responsable ouvre « Achat de vélos ».\newline
+2. Il saisit le numéro de série, le fournisseur, le type, la couleur et la station d'affectation ; un aperçu du vélo s'affiche.\newline
+3. Il valide l'achat.\newline
+4. Le système crée le vélo et met à jour le nombre de vélos de la station.}
+\lignecu{Scénario alternatif}{2a. Le fournisseur est absent de la liste : le Responsable l'ajoute (CU3), puis revient à l'achat.}
+\lignecu{Exceptions}{4a. Numéro de série déjà utilisé : achat refusé.\newline
+4b. Station d'affectation pleine : achat refusé.}
+\end{descriptioncu}
+
+\begin{itemize}\item Description textuelle du cas d'utilisation « Contrôler les vélos et enregistrer une réclamation »\end{itemize}
+\begin{descriptioncu}{Contrôler les vélos et enregistrer une réclamation}{tab:cu-controle}
+\lignecu{Acteur}{Technicien}
+\lignecu{Pré-condition}{Le Technicien est authentifié}
+\lignecu{Post-conditions}{L'état de chaque vélo contrôlé est enregistré ; une réclamation existe pour chaque anomalie}
+\lignecu{Scénario nominal}{1. Le Technicien ouvre le contrôle quotidien.\newline
+2. Pour chaque vélo, il coche « OK » ou choisit « Signaler ».\newline
+3. En cas de signalement, il saisit le diagnostic dans le dialogue ; le technicien et la date sont renseignés automatiquement.\newline
+4. Il termine le contrôle ; le système affiche le bilan (OK, anomalies, non contrôlés).}
+\lignecu{Scénario alternatif}{2a. Un « OK » coché par erreur est décoché : le vélo redevient « à contrôler ».}
+\lignecu{Exceptions}{3a. Diagnostic vide : envoi refusé.\newline
+3b. Vélo déjà sous réclamation ouverte : envoi refusé.}
+\end{descriptioncu}
+
+\begin{itemize}\item Description textuelle du cas d'utilisation « Planifier une réparation »\end{itemize}
+\begin{descriptioncu}{Planifier une réparation}{tab:cu-planif}
+\lignecu{Acteur}{Responsable}
+\lignecu{Pré-conditions}{Le Responsable est authentifié ; au moins une réclamation est à planifier}
+\lignecu{Post-conditions}{La réclamation est « planifiée » avec une date et un technicien ; le vélo est « en réparation » (H7)}
+\lignecu{Scénario nominal}{1. Le Responsable ouvre la planification.\newline
+2. Il choisit « Planifier » (ou clique sur une case du calendrier).\newline
+3. Dans le dialogue, il choisit la réclamation, la date et le technicien.\newline
+4. Le système enregistre la réparation et l'affiche dans le calendrier de la semaine.}
+\lignecu{Scénario alternatif}{3a. La réclamation est déjà planifiée : la nouvelle date remplace l'ancienne.}
+\lignecu{Exceptions}{4a. Date dans le passé : refusée.\newline
+4b. Technicien déjà occupé ce jour-là : refusé (H6).}
+\end{descriptioncu}
+
+\section{Maquettes}
+\fig{maquettes/05-fournisseurs.png}{Maquette de la gestion des fournisseurs}{fig:maq-fourn}
+\fig{maquettes/06-achat-velo.png}{Maquette de l'achat d'un vélo}{fig:maq-achat}
+\fig{maquettes/07-reclamations.png}{Maquette de la liste des réclamations}{fig:maq-recl}
+\fig{maquettes/08-planification.png}{Maquette de la planification d'une réparation}{fig:maq-planif}
+\fig{maquettes/20-tech-controle.png}{Maquette du contrôle quotidien}{fig:maq-controle}
+\fig{maquettes/21-tech-reclamation.png}{Maquette de la réclamation du technicien}{fig:maq-tech-recl}
+
+\section{Conception}
+\subsection{Diagramme de classes}
+\fig[0.95\linewidth]{uml/classes-sprint2.png}{Diagramme de classes du sprint 2}{fig:classes-s2}
+
+\subsection{Diagrammes de séquence}
+\subsubsection{Diagramme de séquence « Acheter un vélo »}
+\fig[0.9\linewidth]{uml/seq-acheter-velo.png}{Diagramme de séquence « Acheter un vélo »}{fig:seq-achat}
+\subsubsection{Diagramme de séquence « Enregistrer une réclamation »}
+\fig[0.9\linewidth]{uml/seq-reclamation.png}{Diagramme de séquence « Enregistrer une réclamation »}{fig:seq-recl}
+\subsubsection{Diagramme de séquence « Planifier une réparation »}
+\fig[0.9\linewidth]{uml/seq-planifier.png}{Diagramme de séquence « Planifier une réparation »}{fig:seq-planif}
+
+\section{Réalisation}
+\subsection{Interface de gestion des fournisseurs}
+La liste des fournisseurs occupe toute la largeur ; le bouton « Ajouter un fournisseur », placé à côté de la
+date, ouvre un dialogue de saisie.
+\fig{ecrans/05-fournisseurs.png}{Interface de la liste des fournisseurs}{fig:ecr-fourn}
+\fig{ecrans/06-fournisseur-ajout.png}{Interface d'ajout d'un fournisseur}{fig:ecr-fourn-ajout}
+
+\subsection{Interface d'achat d'un vélo}
+Le formulaire d'achat est accompagné d'un aperçu du vélo, dessiné selon le type et la couleur saisis.
+\fig{ecrans/07-achat-velo.png}{Interface d'achat d'un vélo}{fig:ecr-achat}
+
+\subsection{Interface des réclamations}
+\fig{ecrans/08-reclamations.png}{Interface de la liste des réclamations}{fig:ecr-recl}
+
+\subsection{Interface de planification}
+Le calendrier de la semaine montre les réparations par technicien ; la liste en dessous donne, pour chaque
+réclamation, un bouton « Planifier » ou « Modifier ».
+\fig{ecrans/09-planification.png}{Interface de planification des réparations}{fig:ecr-planif}
+\fig{ecrans/10-planification-dialogue.png}{Interface du dialogue « Planifier une réparation »}{fig:ecr-planif-dlg}
+
+\subsection{Interface du contrôle quotidien}
+Chaque vélo est accompagné d'un dessin dans sa couleur réelle ; la case « OK » peut être décochée pour corriger
+une erreur.
+\fig{ecrans/16-controle.png}{Interface du contrôle quotidien}{fig:ecr-controle}
+
+\subsection{Interface des réclamations du technicien}
+\fig{ecrans/17-reclamations-technicien.png}{Interface des réclamations du technicien}{fig:ecr-tech-recl}
+\fig{ecrans/18-reclamation-dialogue.png}{Interface du dialogue « Nouvelle réclamation »}{fig:ecr-tech-recl-dlg}
+
+\section{Test et validation}
+\begin{table}[H]\centering
+\caption{Tests du sprint 2}\label{tab:tests-s2}
+\small\begin{tabularx}{\linewidth}{|C{1.4cm}|Y|C{1.6cm}|}\hline
+\rowcolor{fondtab}\textbf{CU} & \textbf{Scénario testé} & \textbf{Résultat} \\ \hline
+CU3 & Liste, ajoute et modifie un fournisseur (H2) & \ok\ Réussi \\ \hline
+CU3 & Exceptions : nom manquant, fournisseur déjà existant, suppression d'un fournisseur lié à des vélos (H15) & \ok\ Réussi \\ \hline
+CU2 & Enregistre un vélo « disponible » affecté à une station (H3) et met à jour le compteur & \ok\ Réussi \\ \hline
+CU2 & Exceptions : numéro de série déjà utilisé, station pleine & \ok\ Réussi \\ \hline
+CU8 & Contrôle OK, réclamation avec technicien et date automatiques, clôture du contrôle & \ok\ Réussi \\ \hline
+CU8 & Annulation d'un « OK » saisi par erreur, liste des réclamations du technicien & \ok\ Réussi \\ \hline
+CU8 & Exceptions : diagnostic vide, vélo déjà sous réclamation ouverte & \ok\ Réussi \\ \hline
+CU4 & Planifie : réclamation « planifiée », vélo « en réparation » (H6, H7) & \ok\ Réussi \\ \hline
+CU4 & Modifie une planification existante, puis marque la réclamation traitée & \ok\ Réussi \\ \hline
+CU4 & Exceptions : date dans le passé, technicien déjà occupé (H6) & \ok\ Réussi \\ \hline
+\end{tabularx}
+\end{table}
+
+\sectionsansnumero{Conclusion}
+Ce sprint a livré la gestion des fournisseurs et des achats, ainsi que la chaîne complète de maintenance, du
+contrôle quotidien à la réparation planifiée. Le sprint suivant ouvre la location aux abonnés.

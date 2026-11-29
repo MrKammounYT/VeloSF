@@ -1,0 +1,165 @@
+\chapter{Sprint 5 : redistribution, recette et documentation}
+
+\sectionsansnumero{Introduction}
+Le dernier sprint, piloté par \membreE, traite la redistribution des vélos : le Responsable prépare un
+itinéraire du plus plein au plus vide et le confie à un technicien par un ordre de mission ; le Technicien
+exécute les étapes avec un camion, puis clôture la mission. Le sprint se termine par la recette complète de
+l'application et la documentation.
+
+\section{Backlog du sprint}
+{\small
+\begin{longtable}{|C{1.2cm}|C{1.2cm}|L{8.4cm}|C{1.5cm}|C{1.4cm}|}
+\caption{Backlog du sprint 5}\label{tab:backlog-s5}\\ \hline
+\rowcolor{fondtab}\textbf{Tâche} & \textbf{US} & \textbf{Description} & \textbf{Type} & \textbf{Durée (h)} \\ \hline \endfirsthead
+\hline\rowcolor{fondtab}\textbf{Tâche} & \textbf{US} & \textbf{Description} & \textbf{Type} & \textbf{Durée (h)} \\ \hline \endhead
+T57 & US22 & API itinéraire et étapes & Back & 6 \\ \hline
+T58 & US22 & Écran 10 : préparation d'itinéraire & Front & 8 \\ \hline
+T59 & US23 & API ordre de mission (technicien, camion (H12), date, consignes) & Back & 5 \\ \hline
+T60 & US23 & Écran 11 : ordres de mission et dialogue « Donner un ordre » & Front & 5 \\ \hline
+T61 & US24 & API et écran 22 : ma mission & Back + Front & 6 \\ \hline
+T62 & US25 & API exécution des étapes (déplacement des vélos entre stations et camion) & Back & 8 \\ \hline
+T63 & US25 & Action « Marquer l'étape faite » & Front & 3 \\ \hline
+T64 & US26 & API clôture de mission et récapitulatif & Back & 4 \\ \hline
+T65 & US26 & Écran 23 : fin de mission & Front & 4 \\ \hline
+T69 & US28 & Scénarios de recette des CU1 à CU12 & Test & 8 \\ \hline
+T70 & US28 & Correction des anomalies & Back + Front & 8 \\ \hline
+T71 & US29 & README, jeu de données et instructions de lancement & Doc & 4 \\ \hline
+\multicolumn{4}{|r|}{\textbf{Total}} & \textbf{69} \\ \hline
+\end{longtable}}
+
+\section{Spécification des besoins}
+\subsection{Diagramme de cas d'utilisation}
+\fig[0.92\linewidth]{uml/uc-sprint5.png}{Diagramme de cas d'utilisation du sprint 5}{fig:uc-s5}
+
+\subsection{Description textuelle des principaux cas d'utilisation}
+\begin{itemize}\item Description textuelle du cas d'utilisation « Préparer un itinéraire »\end{itemize}
+\begin{descriptioncu}{Préparer un itinéraire}{tab:cu-itineraire}
+\lignecu{Acteur}{Responsable}
+\lignecu{Pré-conditions}{Le Responsable est authentifié ; des données de location sont disponibles}
+\lignecu{Post-condition}{Un itinéraire est enregistré : étapes ordonnées, nombre de vélos à prendre ou à déposer, collecte des vélos en panne}
+\lignecu{Scénario nominal}{1. Le Responsable consulte l'équilibre des stations et choisit « Préparer un itinéraire ».\newline
+2. Le système propose des étapes ordonnées de la station la plus pleine à la plus vide.\newline
+3. Le Responsable ajuste les étapes (type, station, nombre de vélos, ordre).\newline
+4. Le système vérifie la cohérence et enregistre l'itinéraire.}
+\lignecu{Scénarios alternatifs}{3a. Le Responsable modifie un itinéraire existant.\newline
+3b. Il ajoute une étape de collecte des vélos en panne.}
+\lignecu{Exceptions}{2a. Aucune station déséquilibrée : aucune étape n'est proposée.\newline
+4a. Étapes incohérentes (plus de vélos déposés que pris) : enregistrement refusé.}
+\end{descriptioncu}
+
+\begin{itemize}\item Description textuelle du cas d'utilisation « Donner un ordre de mission »\end{itemize}
+\begin{descriptioncu}{Donner un ordre de mission}{tab:cu-ordre}
+\lignecu{Acteur}{Responsable}
+\lignecu{Pré-conditions}{Un itinéraire existe ; un technicien est disponible}
+\lignecu{Post-condition}{L'ordre de mission est créé et visible dans « Ma mission » du technicien}
+\lignecu{Scénario nominal}{1. Le Responsable ouvre « Ordres de mission » et choisit « Donner un ordre ».\newline
+2. Dans le dialogue, il choisit le technicien, l'itinéraire, le camion (H12), la date et l'heure, et saisit les consignes.\newline
+3. Il envoie l'ordre ; le système l'enregistre avec le statut « envoyé » (H13).}
+\lignecu{Scénarios alternatifs}{3a. Le Responsable enregistre l'ordre en brouillon, invisible du technicien, puis le reprend plus tard.\newline
+3b. Il supprime un brouillon.}
+\lignecu{Exceptions}{3c. Technicien ou camion déjà affecté le même jour : refusé.\newline
+3d. Capacité du camion insuffisante : refusée.}
+\end{descriptioncu}
+
+\begin{itemize}\item Description textuelle du cas d'utilisation « Répartir les vélos entre les stations »\end{itemize}
+\begin{descriptioncu}{Répartir les vélos entre les stations}{tab:cu-mission}
+\lignecu{Acteur}{Technicien}
+\lignecu{Pré-condition}{Un ordre de mission a été envoyé au technicien}
+\lignecu{Post-conditions}{Les vélos sont déplacés, les vélos en panne collectés et la mission clôturée}
+\lignecu{Scénario nominal}{1. Le Technicien consulte sa mission : étapes et parcours.\newline
+2. Pour chaque étape, il indique le nombre réel de vélos pris, déposés ou collectés et marque l'étape faite.\newline
+3. Le système déplace les vélos entre les stations et le camion et met à jour les stations.\newline
+4. Le Technicien clôture la mission ; le système affiche le récapitulatif.}
+\lignecu{Scénario alternatif}{2a. Étape non réalisable (station pleine ou vide) : le Technicien la signale avec un commentaire.}
+\lignecu{Exceptions}{3a. Capacité du camion insuffisante : refusée (H12).\newline
+3b. Étape traitée hors de l'ordre prévu ou clôture prématurée : refusée.}
+\end{descriptioncu}
+
+\section{Maquettes}
+\fig{maquettes/10-itineraire.png}{Maquette de la préparation d'un itinéraire}{fig:maq-itin}
+\fig{maquettes/11-ordre-mission.png}{Maquette de l'ordre de mission}{fig:maq-ordre}
+\fig{maquettes/22-tech-mission.png}{Maquette de « Ma mission »}{fig:maq-mission}
+\fig{maquettes/23-tech-fin-mission.png}{Maquette de la fin de mission}{fig:maq-fin}
+
+\section{Conception}
+\subsection{Diagramme de classes}
+\fig[0.95\linewidth]{uml/classes-sprint5.png}{Diagramme de classes du sprint 5}{fig:classes-s5}
+
+\subsection{Diagrammes de séquence}
+\subsubsection{Diagramme de séquence « Donner un ordre de mission »}
+\fig[0.9\linewidth]{uml/seq-ordre-mission.png}{Diagramme de séquence « Donner un ordre de mission »}{fig:seq-ordre}
+\subsubsection{Diagramme de séquence « Exécuter une étape de mission »}
+\fig[0.9\linewidth]{uml/seq-executer-etape.png}{Diagramme de séquence « Exécuter une étape de mission »}{fig:seq-etape}
+
+\section{Réalisation}
+\subsection{Interface de préparation d'un itinéraire}
+\begin{figure}[H]\centering
+  \includegraphics[width=0.95\linewidth,height=0.7\textheight,keepaspectratio]{ecrans/13-itineraire.png}
+  \caption{Interface de préparation d'un itinéraire}\label{fig:ecr-itin}
+\end{figure}
+
+\subsection{Interface des ordres de mission}
+Le bouton « Donner un ordre », placé à côté de la date, ouvre un dialogue avec un aperçu de la mission.
+\fig{ecrans/14-ordres.png}{Interface de la liste des ordres de mission}{fig:ecr-ordres}
+\fig{ecrans/15-ordre-dialogue.png}{Interface du dialogue « Donner un ordre de mission »}{fig:ecr-ordre-dlg}
+
+\subsection{Interface « Ma mission »}
+\begin{figure}[H]\centering
+  \includegraphics[width=0.95\linewidth,height=0.7\textheight,keepaspectratio]{ecrans/19-mission.png}
+  \caption{Interface « Ma mission » du technicien}\label{fig:ecr-mission}
+\end{figure}
+
+\subsection{Interface de fin de mission}
+\fig{ecrans/20-fin-mission.png}{Interface de fin de mission}{fig:ecr-fin}
+
+\section{Test et validation}
+\subsection{Tests du sprint}
+\begin{table}[H]\centering
+\caption{Tests du sprint 5}\label{tab:tests-s5}
+\small\begin{tabularx}{\linewidth}{|C{1.4cm}|Y|C{1.6cm}|}\hline
+\rowcolor{fondtab}\textbf{CU} & \textbf{Scénario testé} & \textbf{Résultat} \\ \hline
+CU10 & Propose puis enregistre un itinéraire ordonné du plus plein au plus vide, et le modifie & \ok\ Réussi \\ \hline
+CU10 & Exceptions : étapes incohérentes, aucune station déséquilibrée & \ok\ Réussi \\ \hline
+CU11 & L'ordre envoyé apparaît dans « Ma mission » du technicien & \ok\ Réussi \\ \hline
+CU11 & Brouillon non visible du technicien, puis envoi & \ok\ Réussi \\ \hline
+CU11 & Exceptions : technicien ou camion déjà affecté au même créneau (H12, H13) & \ok\ Réussi \\ \hline
+CU9 & Prise, dépôts, collecte, clôture avec récapitulatif & \ok\ Réussi \\ \hline
+CU9 & Étape non réalisable avec commentaire & \ok\ Réussi \\ \hline
+CU9 & Exceptions : capacité du camion insuffisante (H12), étapes hors ordre, clôture prématurée & \ok\ Réussi \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Recette de l'application}
+La recette finale a combiné deux approches :
+\begin{itemize}
+  \item \textbf{les tests automatiques} : 39 tests répartis dans 12 fichiers, un par cas d'utilisation, tous
+        réussis (tableau \ref{tab:recette}). Chaque test qui déplace des vélos vérifie aussi que le nombre de
+        vélos de chaque station correspond aux vélos rattachés ;
+  \item \textbf{les scénarios manuels} : pour chaque cas d'utilisation, un scénario décrit dans
+        \path{docs/08-recette.md} a été déroulé dans l'interface, sur ordinateur et sur téléphone. Les vingt
+        écrans ont été vérifiés à 390 pixels de large : aucun ne déborde horizontalement.
+\end{itemize}
+
+\begin{table}[H]\centering
+\caption{Synthèse de la recette automatique}\label{tab:recette}
+\small\begin{tabularx}{0.9\linewidth}{|L{1.6cm}|Y|C{1.5cm}|C{1.6cm}|}\hline
+\rowcolor{fondtab}\textbf{CU} & \textbf{Fichier de test} & \textbf{Tests} & \textbf{Résultat} \\ \hline
+CU1 & \texttt{cu01-stations.test.ts} & 4 & \ok \\ \hline
+CU2 & \texttt{cu02-achat.test.ts} & 2 & \ok \\ \hline
+CU3 & \texttt{cu03-fournisseurs.test.ts} & 2 & \ok \\ \hline
+CU4 & \texttt{cu04-planification.test.ts} & 3 & \ok \\ \hline
+CU5 & \texttt{cu05-location-abonne.test.ts} & 3 & \ok \\ \hline
+CU6 & \texttt{cu06-location-occasionnel.test.ts} & 4 & \ok \\ \hline
+CU7 & \texttt{cu07-restitution.test.ts} & 5 & \ok \\ \hline
+CU8 & \texttt{cu08-controle.test.ts} & 3 & \ok \\ \hline
+CU9 & \texttt{cu09-mission.test.ts} & 3 & \ok \\ \hline
+CU10 & \texttt{cu10-itineraire.test.ts} & 3 & \ok \\ \hline
+CU11 & \texttt{cu11-ordre-mission.test.ts} & 3 & \ok \\ \hline
+CU12 & \texttt{cu12-authentification.test.ts} & 4 & \ok \\ \hline
+\multicolumn{2}{|r|}{\textbf{Total}} & \textbf{39} & \textbf{39 réussis} \\ \hline
+\end{tabularx}
+\end{table}
+
+\sectionsansnumero{Conclusion}
+Ce dernier sprint a livré la redistribution des vélos, de la préparation de l'itinéraire à la clôture de la
+mission, puis la recette complète de l'application et sa documentation.

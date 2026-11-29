@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { api, type Station } from '../api';
-import { Alerte, BoutonExport, ChipStation, Docks, EnTete, Stat, exporterCSV, useDonnees } from '../composants/commun';
+import { StationIllustration } from '../composants/Illustrations';
+import { Alerte, BoutonExport, ChipStation, EnTete, Stat, exporterCSV, useDonnees } from '../composants/commun';
 
 interface Reponse {
   stations: Station[];
@@ -32,7 +33,7 @@ export function Equilibre() {
             return (
               <div className="tc" key={s.id}>
                 <div className="im">
-                  <Docks capacite={s.capacite} velos={s.nb_velos} disponibles={s.velos_disponibles} />
+                  <StationIllustration capacite={s.capacite} velos={s.nb_velos} disponibles={s.velos_disponibles} nom={s.nom} />
                   <ChipStation statut={s.statut} />
                 </div>
                 <div className="bt">
