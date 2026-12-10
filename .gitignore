@@ -26,9 +26,9 @@ rapport/*.synctex.gz
 rapport/*.bbl
 rapport/*.blg
 
-# Rapports d'autres étudiants, utilisés seulement comme modèles de mise en page
-rapport/Pfefinal.pdf
-rapport/rapport PFE menyar.pdf
+# Documents de référence locaux (non versionnés)
+rapport/*.pdf
+!rapport/main.pdf
 
 # Système et éditeurs
 .DS_Store

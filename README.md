@@ -137,7 +137,6 @@ Toutes les valeurs sont dans `server/src/config/hypotheses.ts`. La valeur `null`
 
 | Dossier / fichier | Rôle |
 |---|---|
-| `AGENT_PROMPT.md` | Consignes de réalisation |
 | `docs/01` à `docs/07` | Contexte, CU1 à CU12, écrans, modèle de données, design system, hypothèses, plan |
 | `mockups/` | 23 maquettes HTML (1440×900), référence visuelle |
 | `references/` | Images d'inspiration |

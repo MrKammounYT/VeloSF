@@ -29,11 +29,11 @@ Ces contraintes viennent du dossier de projet, pas de préférences techniques.
 | Accès aux données | **SQL direct avec `better-sqlite3`** à partir de `schema.sql` | Voir la remarque ci-dessous sur Prisma |
 | Authentification | **Session par cookie** (`express-session`) + **bcrypt** pour le code secret | Suffisant pour 3 profils ; pas besoin de JWT |
 | Validation | **Zod** (partagé entre front et back) | Les erreurs prévues dans les exceptions des CU (champ manquant, capacité dépassée, série déjà utilisée) sont validées au même endroit |
-| Tests | **Vitest** (API et règles métier) ; scénarios manuels documentés pour les écrans | Un test par cas d'utilisation CU1 à CU12 est demandé par `AGENT_PROMPT.md` |
+| Tests | **Vitest** (API et règles métier) ; scénarios manuels documentés pour les écrans | Un test par cas d'utilisation CU1 à CU12 est demandé dans les livrables |
 | Export CSV, pagination, filtres | Fonctions maison côté API | Pas de bibliothèque nécessaire |
 
 ### Remarque sur Prisma
-`AGENT_PROMPT.md` propose « SQLite via Prisma (ou SQL brut) ». Je recommande le SQL brut, car `schema.sql` contient des contraintes `CHECK` (états du vélo, `nb_velos <= capacite`) que Prisma ne sait pas exprimer dans son schéma. Avec Prisma, il faudrait les redéfinir à la main dans des migrations, ou perdre cette protection. C'est un choix de commodité : si l'équipe connaît déjà Prisma, il reste utilisable.
+On pouvait utiliser SQLite via Prisma ou en SQL brut. Nous avons retenu le SQL brut, car `schema.sql` contient des contraintes `CHECK` (états du vélo, `nb_velos <= capacite`) que Prisma ne sait pas exprimer dans son schéma. Avec Prisma, il faudrait les redéfinir à la main dans des migrations, ou perdre cette protection. C'est un choix de commodité : si l'équipe connaît déjà Prisma, il reste utilisable.
 
 ### Structure proposée
 ```

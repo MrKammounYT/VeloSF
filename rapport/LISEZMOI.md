@@ -1,6 +1,6 @@
 # Rapport LaTeX – VéloSf
 
-Rapport du projet d'intégration, sur le modèle des rapports ISET Sfax (`Pfefinal.pdf`, `rapport PFE menyar.pdf`).
+Rapport du projet d'intégration, mis en page selon le modèle des rapports de l'ISET Sfax.
 
 ## Compiler
 

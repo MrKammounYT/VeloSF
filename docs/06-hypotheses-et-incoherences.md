@@ -28,7 +28,7 @@
 | H14 | Seuils de statut d'une station : « Vide » sous 20 % d'occupation, « Pleine » à 100 %, sinon « Équilibrée » | écrans 02, 09 |
 | H15 | Suppression d'une station avec vélos ou d'un fournisseur lié à des vélos refusée | CU1, CU3 |
 
-Pour chaque hypothèse, l'agent doit l'implémenter de façon isolée (constante ou configuration) et la signaler dans son compte rendu.
+Chaque hypothèse est implémentée de façon isolée (constante ou configuration) et listée dans le README.
 
 ## Questions ouvertes à poser à l'équipe
 - Quels sont les tarifs d'utilisation et le montant de la caution ?

@@ -1,6 +1,6 @@
 # Design system
 
-Référence visuelle : `references/ref-5-flowai-dashboard-STYLE-PRINCIPAL.png` (pages et cartes) et `ref-6-flowai-tableaux-STYLE-TABLEAUX.png` (tableaux). Le CSS complet est dans `design/app-shell-and-components.css` ; les variables sont dans `design/tokens.css`.
+Référence visuelle : `references/ref-5-dashboard-STYLE-PRINCIPAL.png` (pages et cartes) et `ref-6-tableaux-STYLE-TABLEAUX.png` (tableaux). Le CSS complet est dans `design/app-shell-and-components.css` ; les variables sont dans `design/tokens.css`.
 
 ## Typographie
 - Police : **Inter** (Google Fonts, graisses 400, 500, 600, 700). Corps 13 px. Titre de page 22 px, graisse 500. Texte secondaire 12,5 px gris.
