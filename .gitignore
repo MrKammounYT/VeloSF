@@ -39,3 +39,6 @@ desktop.ini
 
 # Outils locaux
 .gstack/
+
+# Outil PlantUML local (28 Mo, non versionné)
+plantuml-SNAPSHOT.jar

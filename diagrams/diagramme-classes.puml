@@ -41,6 +41,19 @@ enum TypeEtape {
   DEPOT
   COLLECTE
 }
+enum ModePaiement {
+  CARTE_BANCAIRE
+  ESPECES
+}
+enum ResultatControle {
+  OK
+  ANOMALIE
+}
+enum OrigineReclamation {
+  CONTROLE
+  ABONNE_LOCATION
+  ABONNE_RESTITUTION
+}
 }
 
 ' ---------- Utilisateurs ----------
@@ -50,6 +63,8 @@ abstract class Utilisateur {
   - codeSecretHash : String
   - nom : String
   - prenom : String
+  - essaisEchoues : int
+  - bloque : boolean
   + authentifier(code : String) : boolean
 }
 class Responsable {
@@ -96,6 +111,9 @@ class Station {
   - adresse : String
   - capacite : int
   - nbVelos : int
+  - carteX : double
+  - carteY : double
+  - modifieLe : DateTime
   + placesLibres() : int
   + estPleine() : boolean
   + estVide() : boolean
@@ -129,6 +147,7 @@ class Location {
   - frais : decimal
   - caution : decimal
   - cautionRemboursee : boolean
+  - depassementMin : int
   - statut : StatutLocation
   + calculerFrais() : decimal
   + cloturer()
@@ -142,33 +161,57 @@ Location "0..*" -- "1" Station : depart
 Location "0..*" -- "0..1" Station : destination
 Location "0..*" -- "0..1" Station : arrivee
 
+class Paiement {
+  - id : int
+  - mode : ModePaiement
+  - frais : decimal
+  - caution : decimal
+  - dureePrevueMin : int
+  - datePaiement : DateTime
+}
+UtilisateurOccasionnel "1" -- "0..*" Paiement : effectue
+Paiement "0..1" -- "0..1" CarteTemporaire : delivre
+Paiement "0..*" -- "0..1" Station : destination
+
 ' ---------- Maintenance ----------
 class Reclamation {
   - id : int
   - diagnostic : String
-  - date : Date
+  - dateReclamation : Date
+  - origine : OrigineReclamation
   - statut : StatutReclamation
 }
 class Reparation {
   - id : int
   - datePrevue : Date
 }
-Technicien "1" -- "0..*" Reclamation : depose
+Technicien "0..1" -- "0..*" Reclamation : depose
+Abonne "0..1" -- "0..*" Reclamation : signale
 Velo "1" -- "0..*" Reclamation : concerne
 Reclamation "1" -- "0..1" Reparation : donne lieu a
 Responsable "1" -- "0..*" Reparation : planifie
 Reparation "0..*" -- "0..1" Technicien : realisee par
 
+class Controle {
+  - id : int
+  - dateControle : Date
+  - resultat : ResultatControle
+}
+Velo "1" -- "0..*" Controle : subit
+Technicien "1" -- "0..*" Controle : effectue
+
 ' ---------- Redistribution ----------
 class Camion {
   - id : int
   - nom : String
+  - capacite : int
 }
 class Itineraire {
   - id : int
   - dateCreation : DateTime
 }
 class EtapeItineraire {
+  - id : int
   - ordre : int
   - type : TypeEtape
   - nbVelos : int
@@ -178,11 +221,15 @@ class OrdreMission {
   - dateHeure : DateTime
   - consignes : String
   - statut : StatutMission
+  - commentaireCloture : String
+  - dateCloture : DateTime
   + envoyer()
   + cloturer()
 }
 class ExecutionEtape {
   - fait : boolean
+  - nbVelosReel : int
+  - nonRealisable : boolean
   - commentaire : String
 }
 Responsable "1" -- "0..*" Itineraire : prepare
@@ -192,6 +239,7 @@ Responsable "1" -- "0..*" OrdreMission : donne
 OrdreMission "0..*" -- "1" Itineraire : suit
 OrdreMission "0..*" -- "1" Technicien : confiee a
 OrdreMission "0..*" -- "0..1" Camion : utilise
+Camion "0..1" -- "0..*" Velo : transporte
 OrdreMission "1" *-- "0..*" ExecutionEtape
 ExecutionEtape "0..*" -- "1" EtapeItineraire : concerne
 
